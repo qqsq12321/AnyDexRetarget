@@ -7,6 +7,7 @@ send them to real hardware via:
 - direct serial protocol (Inspire RH56DFX)
 - Gaia HandSDK (GaiaHand20 / Gaia20)
 - RS485 Modbus (Linker L20)
+- Sharpa Wave / Wave SE through the official Python SDK
 """
 
 import argparse
@@ -24,7 +25,14 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from anydexretarget import Retargeter
 from input.cli import add_input_args, config_dir_for, open_input
-from output.real import GaiaHand20Output, InspireSerialOutput, LinkerL20Output, ShadowTCPOutput, WujiOutput
+from output.real import (
+    GaiaHand20Output,
+    InspireSerialOutput,
+    LinkerL20Output,
+    SharpaWavePythonOutput,
+    ShadowTCPOutput,
+    WujiOutput,
+)
 
 
 # -------------------- Teleoperation --------------------
@@ -60,6 +68,9 @@ def run_teleop(
     l20_open_on_exit: bool = False,
     l20_print_registers: bool = False,
     l20_dry_run: bool = False,
+    sharpa_connect_timeout: float = 10.0,
+    sharpa_speed_coeff: float = 0.5,
+    sharpa_current_coeff: float = 0.6,
 ):
     """Run teleoperation with real hardware.
 
@@ -120,6 +131,13 @@ def run_teleop(
             open_on_exit=l20_open_on_exit,
             print_registers=l20_print_registers,
             dry_run=l20_dry_run,
+        )
+    elif robot_type == "sharpa":
+        output = SharpaWavePythonOutput(
+            hand_side=hand_side,
+            connect_timeout=sharpa_connect_timeout,
+            speed_coeff=sharpa_speed_coeff,
+            current_coeff=sharpa_current_coeff,
         )
     else:
         raise ValueError(f"Unknown robot type: {robot_type}")
@@ -287,6 +305,9 @@ Examples:
   # Linker L20 through RS485 Modbus
   python teleop_real.py --robot linker_l20 --input pico4 --hand right --pico4-mode relay --l20-port /dev/ttyUSB0
 
+  # Sharpa Wave / Wave SE through the official Python SDK
+  python teleop_real.py --robot sharpa --input pico4 --hand right --pico4-mode relay
+
   # Linker L20 dry-run register print without opening serial
   python teleop_real.py --robot linker_l20 --input replay --file data/avp1.pkl --l20-dry-run --l20-print-registers
 
@@ -310,7 +331,7 @@ Examples:
                         choices=["adaptive", "vector", "dexpilot"],
                         help="Optimizer type: adaptive (default), vector (KeyVectorOptimizer), or dexpilot (DexPilotOptimizer)")
     parser.add_argument("--robot", type=str, default="wuji",
-                        choices=["wuji", "shadow", "inspire", "gaia", "linker_l20"],
+                        choices=["wuji", "shadow", "inspire", "gaia", "linker_l20", "sharpa"],
                         help="Robot hand type (default: wuji)")
     parser.add_argument("--hand", type=str, default="right", choices=["left", "right"],
                         help="Hand side (default: right)")
@@ -375,6 +396,14 @@ Examples:
     parser.add_argument("--l20-dry-run", action="store_true",
                         help="Compute and print Linker L20 registers without opening serial")
 
+    # Sharpa Wave / Wave SE Python SDK options
+    parser.add_argument("--sharpa-connect-timeout", type=float, default=10.0,
+                        help="Seconds to wait for the Sharpa SDK to discover the selected hand")
+    parser.add_argument("--sharpa-speed-coeff", type=float, default=0.5,
+                        help="Sharpa speed coefficient (default/SE maximum: 0.5)")
+    parser.add_argument("--sharpa-current-coeff", type=float, default=0.6,
+                        help="Sharpa current coefficient (default: 0.6; SE maximum is 0.6)")
+
 
     args = parser.parse_args()
 
@@ -386,6 +415,7 @@ Examples:
             "inspire": "inspire_hand",
             "gaia": "gaia_hand20",
             "linker_l20": "linker_l20",
+            "sharpa": "sharpa_hand",
         }
         config_dir = config_dir_for(args.input)
         robot_file = robot_name_map.get(args.robot, args.robot)
@@ -422,6 +452,9 @@ Examples:
         l20_open_on_exit=args.l20_open_on_exit,
         l20_print_registers=args.l20_print_registers,
         l20_dry_run=args.l20_dry_run,
+        sharpa_connect_timeout=args.sharpa_connect_timeout,
+        sharpa_speed_coeff=args.sharpa_speed_coeff,
+        sharpa_current_coeff=args.sharpa_current_coeff,
     )
 
     if log is not None and len(log) > 0:
