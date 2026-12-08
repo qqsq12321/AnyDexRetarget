@@ -139,9 +139,13 @@ def _fah_camera(session: Path):
     """Left camera pose in the device frame, from the session's calibration (static for the whole run)."""
     directory = session if session.is_dir() else session.parent
     path = directory / "calibration_session.json"
-    if not path.is_file():
-        raise SystemExit(f"no calibration_session.json in {directory}: the room frame needs the camera extrinsic")
-    cameras = json.loads(path.read_text()).get("sdk_metadata", {}).get("cameras", [])
+    if path.is_file():
+        cameras = json.loads(path.read_text()).get("sdk_metadata", {}).get("cameras", [])
+    else:  # a live pico-camera run writes stream_metadata.json instead
+        metadata = directory / "stream_metadata.json"
+        if not metadata.is_file():
+            raise SystemExit(f"no calibration in {directory}: the room frame needs the camera extrinsic")
+        cameras = (json.loads(metadata.read_text()).get("calibration") or {}).get("cameras", [])
     left = next((c for c in cameras if c.get("eye") == "left"), None)
     if left is None:
         raise SystemExit(f"no left camera in {path}")
