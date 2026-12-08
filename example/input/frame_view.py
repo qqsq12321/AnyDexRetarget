@@ -135,6 +135,19 @@ class Hands:
 
 # ── loaders: each yields {"t": seconds, "points": (N,3) left-camera, "room": (N,3) or None} ──────────
 
+def _fah_camera(session: Path):
+    """Left camera pose in the device frame, from the session's calibration (static for the whole run)."""
+    directory = session if session.is_dir() else session.parent
+    path = directory / "calibration_session.json"
+    if not path.is_file():
+        raise SystemExit(f"no calibration_session.json in {directory}: the room frame needs the camera extrinsic")
+    cameras = json.loads(path.read_text()).get("sdk_metadata", {}).get("cameras", [])
+    left = next((c for c in cameras if c.get("eye") == "left"), None)
+    if left is None:
+        raise SystemExit(f"no left camera in {path}")
+    return quat_matrix(left["orientation_xyzw"]), np.asarray(left["position_m"], np.float64)
+
+
 def load_fah(session: Path) -> tuple[list[dict], list[tuple[int, int]]]:
     if session.is_dir():
         candidates = [session / "predictions.jsonl"] + sorted(session.glob("*/predictions.jsonl"))
@@ -204,6 +217,8 @@ def main():
     parser.add_argument("--seconds", type=float, default=0.0, help="stop after N seconds of source; 0: whole clip")
     parser.add_argument("--render", type=Path, help="write an MP4 instead of opening a window")
     parser.add_argument("--single", type=Path, help="write one offscreen PNG (first frame with a hand) and exit")
+    parser.add_argument("--follow", action="store_true",
+                        help="fah only: tail a live session's predictions.jsonl and draw frames as they arrive")
     args = parser.parse_args()
 
     if args.source == "fah":
@@ -217,7 +232,9 @@ def main():
     if not frames:
         raise SystemExit("no frames in the recording")
 
-    if args.frame == "world":
+    if args.follow:  # a live stream carries its pose per frame; there is nothing to pre-validate
+        to_world = ROOM_TO_WORLD if args.frame == "world" else CAMERA_TO_WORLD
+    elif args.frame == "world":
         if args.source == "pico":
             to_world = ROOM_TO_WORLD
         elif frames[0]["room"] is not None:
@@ -229,6 +246,46 @@ def main():
         if args.source == "pico":
             raise SystemExit("pico_hands.jsonl is recorded in the room frame; only --frame world is meaningful")
         to_world = CAMERA_TO_WORLD
+
+    if args.follow:
+        if args.source != "fah":
+            parser.error("--follow needs --source fah")
+        predictions = args.session / "predictions.jsonl" if args.session.is_dir() else args.session
+        view = Hands(window=True, bones=bones, floor_z=-1.2)
+        try:
+            offset, seen, last = 0, 0, time.monotonic()
+            print(f"following {predictions} ({args.frame} frame); close the window to stop", flush=True)
+            while view.viewer is not None and view.viewer.is_running():
+                if predictions.is_file():
+                    with predictions.open("r") as stream:  # read the new bytes, keep any partial line for next time
+                        stream.seek(offset)
+                        chunk = stream.read()
+                    complete = chunk.split("\n")[:-1]
+                    offset += sum(len(line) + 1 for line in complete)
+                    for line in complete:
+                        if True:
+                            record = json.loads(line) if line.strip() else None
+                            if not record:
+                                continue
+                            pose = record.get("head_pose")
+                            hands = record.get("hands") or []
+                            points = (np.asarray(max(hands, key=lambda h: float(h.get("score") or 0))["joints3d"], np.float64)
+                                      if hands else None)
+                            if args.frame == "world":
+                                if points is None or pose is None:
+                                    points = None
+                                else:
+                                    rotation, position = _fah_camera(args.session)
+                                    points = (points @ rotation.T + position) @ quat_matrix(np.asarray(pose)[3:]).T + np.asarray(pose)[:3]
+                            if not view.update(None if points is None else points @ (ROOM_TO_WORLD if args.frame == "world" else CAMERA_TO_WORLD).T):
+                                return 0
+                            seen += 1
+                            if seen % 120 == 0:
+                                print(f"frames={seen}", flush=True)
+                time.sleep(0.03)
+        finally:
+            view.close()
+        return 0
 
     hands = Hands(window=args.render is None and args.single is None, bones=bones,
                   floor_z=-1.2 if args.frame == "world" else -0.8)
