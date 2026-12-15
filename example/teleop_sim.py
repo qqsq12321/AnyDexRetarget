@@ -26,7 +26,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from anydexretarget import Retargeter
-from input.cli import add_input_args, config_dir_for, open_input
+from input.cli import LAUNCHED_INPUTS, add_input_args, config_dir_for, open_input, prefer_software_viewer
 
 
 from output.sim.mujoco_output import (
@@ -149,6 +149,7 @@ def run_teleop(
     cam_cfg = config.get("render", {}).get("camera", {})
     viewer = None
     if not headless:
+        prefer_software_viewer(input_device_type)
         viewer = mujoco.viewer.launch_passive(model, data)
         _apply_camera_config(
             viewer.cam,
@@ -371,7 +372,7 @@ def run_teleop(
             ):
                 break
             # The live launcher exited (startup failure or capture duration reached).
-            if input_device_type == "pico_umetrack" and getattr(input_device, "_finished", False):
+            if input_device_type in LAUNCHED_INPUTS and getattr(input_device, "_finished", False):
                 break
 
     except KeyboardInterrupt:

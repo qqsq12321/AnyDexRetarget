@@ -2,8 +2,8 @@
 
 Every teleop / debug / calibration script selects its input the same way:
 
-    --input {avp,quest3,pico4,pico_umetrack,noitom,camera,realsense,video,replay}
-    --file FILE                      # video / replay / pico_umetrack replay
+    --input {avp,quest3,pico4,pico_umetrack,pico_fah,noitom,camera,realsense,video,replay}
+    --file FILE                      # video / replay / pico_umetrack / pico_fah replay
 
 plus one option group per device.  Scripts change a default with
 ``parser.set_defaults(...)`` instead of redefining the option.
@@ -12,6 +12,7 @@ plus one option group per device.  Scripts change a default with
 from __future__ import annotations
 
 import argparse
+import os
 
 from .pico4 import (
     DEFAULT_DIRECT_PORT,
@@ -19,15 +20,35 @@ from .pico4 import (
     DEFAULT_RELAY_PORT,
     DEFAULT_UDP_BROADCAST_PORT,
 )
+from .pico_fah import DEFAULT_DURATION_S as DEFAULT_FAH_DURATION_S, DEFAULT_FAH_PYTHON, DEFAULT_FAH_ROOT
 from .pico_umetrack import DEFAULT_DURATION_S, DEFAULT_HAND_ROOT, DEFAULT_PORT as DEFAULT_UMETRACK_PORT
 
-INPUT_CHOICES = ("avp", "quest3", "pico4", "pico_umetrack", "noitom", "camera", "realsense", "video", "replay")
+INPUT_CHOICES = ("avp", "quest3", "pico4", "pico_umetrack", "pico_fah", "noitom", "camera", "realsense", "video",
+                 "replay")
+
+# Inputs that run an external tracker and report its exit through ``_finished``.
+LAUNCHED_INPUTS = ("pico_umetrack", "pico_fah")
+
+# Inputs whose tracker needs most of the GPU memory (FAH-S on an 8 GB card).
+GPU_HEAVY_INPUTS = ("pico_fah",)
+
+
+def prefer_software_viewer(input_type: str) -> None:
+    """Keep the MuJoCo viewer off the GPU for GPU-heavy inputs.
+
+    The NVIDIA GLX context of ``mujoco.viewer`` takes ~0.5 GB, enough for FAH-S
+    to run out of memory on an 8 GB card.  Mesa renders the hand on the CPU at
+    the viewer's usual rate.  Must run before ``launch_passive``; an explicit
+    ``__GLX_VENDOR_LIBRARY_NAME`` is respected.
+    """
+    if input_type in GPU_HEAVY_INPUTS:
+        os.environ.setdefault("__GLX_VENDOR_LIBRARY_NAME", "mesa")
 
 DEFAULT_FILES = {"video": "data/right.mp4", "replay": "data/avp1.pkl"}
 
 # Headset / glove inputs have their own configs; MediaPipe-based inputs share one.
 _CONFIG_DIRS = {"avp": "avp", "quest3": "quest3", "pico4": "pico4", "pico_umetrack": "pico_umetrack",
-                "noitom": "noitom"}
+                "pico_fah": "pico_fah", "noitom": "noitom"}
 
 
 def config_dir_for(input_type: str) -> str:
@@ -55,8 +76,8 @@ def add_input_args(
     source.add_argument("--input", default=default, choices=choices,
                         help="Input source (default: %(default)s)")
     source.add_argument("--file", default=None, metavar="FILE",
-                        help="File for video / replay input, or a landmarks.jsonl to replay with "
-                             "pico_umetrack (default: "
+                        help="File for video / replay input, a landmarks.jsonl to replay with "
+                             "pico_umetrack, or a predictions.jsonl to replay with pico_fah (default: "
                              + ", ".join(f"{k}: {v}" for k, v in DEFAULT_FILES.items()) + ")")
     source.add_argument("--show-video", action="store_true",
                         help="Show RGB / landmark preview for camera-based inputs")
@@ -92,6 +113,21 @@ def add_input_args(
                           help="Capture duration, 1..3600 s (default: %(default)s)")
     umetrack.add_argument("--pico-umetrack-headless", action="store_true",
                           help="Run the Hand launcher without its stereo preview window")
+
+    fah = parser.add_argument_group("pico_fah (PICO left camera + FAH-S, from the FAH repo)")
+    fah.add_argument("--pico-fah-root", default=DEFAULT_FAH_ROOT, metavar="DIR",
+                     help="FAH repository path (default: %(default)s)")
+    fah.add_argument("--pico-fah-python", default=DEFAULT_FAH_PYTHON, metavar="PYTHON",
+                     help="Python of the FAH environment with torch / CUDA (default: %(default)s)")
+    fah.add_argument("--pico-fah-duration", type=int, default=DEFAULT_FAH_DURATION_S, metavar="SEC",
+                     help="Session duration, 1..3600 s (default: %(default)s)")
+    fah.add_argument("--pico-fah-backbone", default="s", choices=["s", "b", "l", "h"],
+                     help="FAH model: s = FAH-S (default, real time), l = FAH-L (more GPU memory, slower)")
+    fah.add_argument("--pico-fah-gesture", default="keep", choices=["keep", "auto"],
+                     help="keep: leave PICO system gestures unchanged; auto: switch them off via the "
+                          "enterprise settings UI and restore on exit (default: %(default)s)")
+    fah.add_argument("--pico-fah-install", action="store_true",
+                     help="Reinstall the camera APK before starting")
 
     noitom = parser.add_argument_group("noitom (PNS-G gloves via Axis Studio)")
     noitom.add_argument("--noitom-local-ip", default="192.168.5.25", metavar="IP",
@@ -145,6 +181,20 @@ def open_input(args: argparse.Namespace, hand_side: str):
             port=args.pico_umetrack_port,
             duration=args.pico_umetrack_duration,
             headless=args.pico_umetrack_headless,
+            file=args.file,
+            playback_speed=args.speed,
+            loop=not args.no_loop,
+        )
+    if args.input == "pico_fah":
+        from .pico_fah import PicoFah
+        return PicoFah(
+            fah_root=args.pico_fah_root,
+            python=args.pico_fah_python,
+            duration=args.pico_fah_duration,
+            headless=not args.show_video,
+            backbone=args.pico_fah_backbone,
+            keep_gestures=args.pico_fah_gesture == "keep",
+            install=args.pico_fah_install,
             file=args.file,
             playback_speed=args.speed,
             loop=not args.no_loop,

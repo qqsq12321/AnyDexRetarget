@@ -34,7 +34,7 @@ if str(EXAMPLE_ROOT) not in sys.path:
 from anydexretarget import Retargeter
 from anydexretarget.mediapipe import apply_mediapipe_transformations
 from anydexretarget.optimizer.base_optimizer import BaseOptimizer
-from input.cli import add_input_args, config_dir_for, open_input
+from input.cli import LAUNCHED_INPUTS, add_input_args, config_dir_for, open_input, prefer_software_viewer
 from output.sim.mujoco_output import (
     ROBOT_HAND_CONFIGS,
     map_retarget_qpos,
@@ -476,6 +476,8 @@ def main():
             print(f"Pico4 mode: relay ({args.pico4_relay_host}:{args.pico4_relay_port})")
     elif args.input == "pico_umetrack":
         print("PICO UmeTrack: " + (f"replay {args.file}" if args.file else f"live (port {args.pico_umetrack_port})"))
+    elif args.input == "pico_fah":
+        print("PICO FAH-S: " + (f"replay {args.file}" if args.file else f"live ({args.pico_fah_root})"))
     if qpos_servo_mode:
         print(f"Control mode: qpos servo (alpha={qpos_servo_alpha})")
     elif actuator_mode:
@@ -488,6 +490,7 @@ def main():
     model.geom_rgba[hand_geom_mask, 3] = args.alpha
 
     # Launch viewer
+    prefer_software_viewer(args.input)
     viewer = mujoco.viewer.launch_passive(model, data)
     cam_cfg = config.get('render', {}).get('camera', {})
     viewer.cam.azimuth = cam_cfg.get('azimuth', 135)
@@ -595,7 +598,7 @@ def main():
 
         while viewer.is_running():
             # The live launcher exited (startup failure or capture duration reached).
-            if args.input == "pico_umetrack" and getattr(input_device, "_finished", False):
+            if args.input in LAUNCHED_INPUTS and getattr(input_device, "_finished", False):
                 break
             with data_lock:
                 target_copy = latest_target.copy()

@@ -209,6 +209,12 @@ python teleop_sim.py --input pico4 --robot gaia --hand right
 # tools/start_pico_on_demand_filtered.sh 并实时读取其 landmarks.jsonl；配置在 config/*/pico_umetrack/
 python teleop_sim.py --input pico_umetrack --robot linker_l20 --hand right
 
+# PICO 左目 + FAH-S：用 FAH 的 Python 环境启动 FAH 仓库的 pico_camera_tool/pico-camera live，
+# 实时读取其 predictions.jsonl；配置在 config/*/pico_fah/（目前只有 Sharpa）
+python teleop_sim.py --input pico_fah --robot sharpa --hand right
+# 回放 FAH pico-camera live 录下的 predictions.jsonl
+python teleop_sim.py --input pico_fah --file /path/to/predictions.jsonl --robot sharpa --hand right
+
 # L6 仿真（支持 adaptive / vector / dexpilot）
 python teleop_sim.py --input pico_umetrack --robot linker_l6 --hand right
 python test/debug_skeleton_vector.py --input pico_umetrack --robot linker_l6 --hand right
@@ -294,10 +300,10 @@ python -c "import hand; print('Gaia HandSDK OK')"
 
 | 选项 | 默认值 | 说明 |
 |------|--------|------|
-| `--input` | `video`（sim）/ `replay`（real） | `avp` / `quest3` / `pico4` / `pico_umetrack` / `noitom` / `camera` / `realsense` / `video` / `replay` |
+| `--input` | `video`（sim）/ `replay`（real） | `avp` / `quest3` / `pico4` / `pico_umetrack` / `pico_fah` / `noitom` / `camera` / `realsense` / `video` / `replay` |
 | `--file FILE` | `data/right.mp4`（video）/ `data/avp1.pkl`（replay） | `video` / `replay` 输入的文件 |
 | `--hand` | `right` | 手的方向（`left`/`right`） |
-| `--show-video` | 关闭 | 显示 RGB / 关键点预览（相机类输入） |
+| `--show-video` | 关闭 | 显示 RGB / 关键点预览（相机类输入；pico_fah 时显示 FAH 预览窗口） |
 
 #### 设备连接
 
@@ -315,6 +321,11 @@ python -c "import hand; print('Gaia HandSDK OK')"
 | `--pico-umetrack-port` | `8765` | pico_umetrack：头显经 adb reverse 推流的本地端口（被占用时换一个） |
 | `--pico-umetrack-duration` | `600` | pico_umetrack：采集时长（1..3600 秒） |
 | `--pico-umetrack-headless` | 关 | pico_umetrack：不显示 Hand 的双目预览窗口 |
+| `--pico-fah-root` | `~/yisheng/FAH` | pico_fah：FAH 仓库路径 |
+| `--pico-fah-python` | `~/anaconda3/envs/fah/bin/python` | pico_fah：FAH 环境的 Python（torch / CUDA） |
+| `--pico-fah-duration` | `600` | pico_fah：会话时长（1..3600 秒） |
+| `--pico-fah-gesture` | `keep` | pico_fah：`keep` 保持 PICO 系统手势开启；`auto` 通过企业设置界面关闭并在退出时恢复 |
+| `--pico-fah-install` | 关 | pico_fah：启动前重装相机 APK |
 | `--noitom-local-ip` | `192.168.5.25` | Noitom：本机 IP |
 | `--noitom-local-port` | `8000` | Noitom：本机 UDP 端口 |
 | `--noitom-server-ip` | `192.168.5.33` | Noitom：Axis Studio IP（Windows） |

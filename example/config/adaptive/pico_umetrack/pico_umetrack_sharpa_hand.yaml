@@ -47,7 +47,7 @@ retarget:
   mediapipe_rotation:
     x: -8.0
     y: 0.0
-    z: 0.0
+    z: -20.0
 
 render:
   camera:

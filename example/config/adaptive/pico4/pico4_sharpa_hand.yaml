@@ -24,11 +24,11 @@ retarget:
 
   # FullHandVec parameters
   w_full_hand: 1.0             # Full hand vec weight
-  pinch_scaling: 1.2427
+  pinch_scaling: 1.32
   alpha: 1.0
   w_contact: 6.0
   segment_scaling:
-    thumb: [0.888, 2.326, 1.391, 0.957]
+    thumb: [0.888, 2.326, 1.391, 1.1]
     index: [1.158, 1.223, 1.497, 1.227]
     middle: [1.199, 1.03, 1.275, 1.038]
     ring: [1.185, 1.094, 1.524, 1.22]

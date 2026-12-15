@@ -108,6 +108,7 @@ python example/test/view_model.py --model linker_l6_left
 python example/teleop_sim.py --robot linker_l6 --input pico4 --hand right
 python example/teleop_sim.py --robot linker_l6 --input pico_umetrack --hand right
 python example/test/debug_skeleton_vector.py --robot linker_l6 --input pico_umetrack --hand right
+python example/test/frame_view.py --source pico --live --frame world   # multi-source skeleton/world viewer, see example/test/README.md
 python example/teleop_sim.py --robot linker_l6 --optimizer vector --input replay --hand left
 python example/test/verify_linker_l6_mapping.py
 ```
@@ -233,6 +234,13 @@ python teleop_sim.py --input pico_umetrack --robot linker_l20 --hand right
 # Replay a landmarks.jsonl recorded by the Hand repo
 python teleop_sim.py --input pico_umetrack --file /path/to/landmarks.jsonl --robot linker_l20 --hand right
 
+# PICO left camera + FAH-S: starts the FAH repo's pico_camera_tool/pico-camera live in the FAH
+# Python environment and tails its predictions.jsonl; configs in config/*/pico_fah/ (Sharpa only)
+python teleop_sim.py --input pico_fah --robot sharpa --hand right
+
+# Replay a predictions.jsonl recorded by FAH pico-camera live
+python teleop_sim.py --input pico_fah --file /path/to/predictions.jsonl --robot sharpa --hand right
+
 # Switch to KeyVector optimizer
 python teleop_sim.py --input video --file data/right.mp4 --robot shadow --hand right --optimizer vector
 
@@ -311,10 +319,10 @@ The input options below are shared by `teleop_sim.py`, `teleop_real.py`, `debug_
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `--input` | `video` (sim) / `replay` (real) | `avp` / `quest3` / `pico4` / `pico_umetrack` / `noitom` / `camera` / `realsense` / `video` / `replay` |
+| `--input` | `video` (sim) / `replay` (real) | `avp` / `quest3` / `pico4` / `pico_umetrack` / `pico_fah` / `noitom` / `camera` / `realsense` / `video` / `replay` |
 | `--file FILE` | `data/right.mp4` (video) / `data/avp1.pkl` (replay) | File for `video` / `replay` input |
 | `--hand` | `right` | Hand side (`left`/`right`) |
-| `--show-video` | off | Show RGB / landmark preview for camera-based inputs |
+| `--show-video` | off | Show RGB / landmark preview for camera-based inputs (and the FAH preview window for `pico_fah`) |
 
 #### Device Connection
 
@@ -332,6 +340,11 @@ Only the options of the selected `--input` device are used.
 | `--pico-umetrack-port` | `8765` | pico_umetrack: local port the headset streams to via adb reverse (change it if taken) |
 | `--pico-umetrack-duration` | `600` | pico_umetrack: capture duration (1..3600 s) |
 | `--pico-umetrack-headless` | off | pico_umetrack: hide the Hand stereo preview window |
+| `--pico-fah-root` | `~/yisheng/FAH` | pico_fah: FAH repository path |
+| `--pico-fah-python` | `~/anaconda3/envs/fah/bin/python` | pico_fah: Python of the FAH environment (torch / CUDA) |
+| `--pico-fah-duration` | `600` | pico_fah: session duration (1..3600 s) |
+| `--pico-fah-gesture` | `keep` | pico_fah: `keep` leaves PICO system gestures on; `auto` switches them off via the enterprise settings UI and restores them |
+| `--pico-fah-install` | off | pico_fah: reinstall the camera APK before starting |
 | `--noitom-local-ip` | `192.168.5.25` | Noitom: local IP (this machine) |
 | `--noitom-local-port` | `8000` | Noitom: local UDP port |
 | `--noitom-server-ip` | `192.168.5.33` | Noitom: Axis Studio IP (Windows) |

@@ -8,7 +8,7 @@ the Adaptive config YAML file. (The Vector optimizer uses a global
 ``scaling_factor`` with an optional per-finger ``finger_scaling`` override,
 tuned by hand, not by this tool.)
 
-Supported inputs: realsense, video (both use mediapipe configs), noitom, quest3, avp, pico4, pico_umetrack
+Supported inputs: realsense, video (both use mediapipe configs), noitom, quest3, avp, pico4, pico_umetrack, pico_fah
 
 Usage:
     python test/calibrate_scaling.py --robot sharpa --input video --file data/right.mp4
@@ -59,7 +59,7 @@ ROBOT_NAME_MAP = {
 }
 
 # Live sources only: calibration captures a held pose, not a recording.
-CALIBRATION_INPUTS = ("realsense", "video", "avp", "quest3", "pico4", "pico_umetrack", "noitom")
+CALIBRATION_INPUTS = ("realsense", "video", "avp", "quest3", "pico4", "pico_umetrack", "pico_fah", "noitom")
 
 
 def _resolve_config_path(args, robot_file):
