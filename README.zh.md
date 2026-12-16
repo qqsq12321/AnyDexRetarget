@@ -229,6 +229,34 @@ python teleop_sim.py --input noitom --noitom-local-ip 192.168.5.25 --robot inspi
 python teleop_sim.py --input replay --file path/to/record.pkl --robot shadow --hand right
 ```
 
+## 本分支：Sharpa 01 SE 拇指重定向
+
+本分支为 Sharpa 增加了拇指逆运动学多解的软偏好，同时尽量保留人手追踪到的手型轨迹：
+
+- Sharpa 的 MediaPipe 配置关闭指尖对合优化，不再把指尖拉向额外的接触目标。
+- 对冗余拇指解增加软偏好：**J2（CMC_AA）取负向、J3（MCP_FE）取正向、J5（IP）取正向**。J1、J4 不加符号偏好，继续由原始 retarget 目标决定。这些是软偏好，不是硬性角度约束。
+- 新增回放渲染脚本，将输入的 21 点人手骨架与 Sharpa 01 SE 仿真结果同步并排展示，包含四个视角。
+
+在 `example/` 目录运行 AVP1 回放：
+
+```bash
+python teleop_sim.py --input replay --file data/avp1.pkl --robot sharpa --hand right
+```
+
+生成数据源骨架与机器人四视角并排回放（需要 FFmpeg）：
+
+```bash
+python test/render_sharpa_skeleton_replay.py
+```
+
+脚本默认生成 `output/sharpa_avp1_source_vs_current_4views_h264.mp4` 和一张预览 PNG。本分支另包含以下静态图：
+
+![Sharpa AVP1 数据源骨架与重定向结果四视角对比](example/output/sharpa_avp1_source_vs_current_4views_h264.png)
+
+![Sharpa 右手拇指关节名称与旋转方向](example/output/sharpa_right_thumb_joint_directions.png)
+
+本节只说明手势重定向效果；本分支尚未证明对物体抓取的稳定性。
+
 ### 真机控制
 
 `teleop_real.py` 已提供 **Wuji Hand**、**Shadow Hand**（TCP 桥接）、**Inspire Hand**（串口）和 **Gaia Hand20**（官方 HandSDK）的真机输出驱动。

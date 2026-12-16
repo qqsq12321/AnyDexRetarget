@@ -248,6 +248,34 @@ python teleop_sim.py --input noitom --noitom-local-ip 192.168.5.25 --robot inspi
 python teleop_sim.py --input replay --file path/to/record.pkl --robot shadow --hand right
 ```
 
+## Sharpa 01 SE Thumb Retargeting (This Branch)
+
+This branch adds a Sharpa-specific thumb inverse-kinematics branch preference while preserving the tracked human hand pose:
+
+- Fingertip-pinch optimization is disabled in the Sharpa MediaPipe config, so it does not pull fingertips toward an artificial contact target.
+- Redundant thumb solutions are softly biased toward **J2 (CMC_AA) negative**, **J3 (MCP_FE) positive**, and **J5 (IP) positive**. J1 and J4 have no added sign preference and continue to follow the retargeted hand pose. These are soft preferences, not hard angle constraints.
+- A replay renderer shows the source 21-landmark skeleton alongside the Sharpa 01 SE simulation from four synchronized views.
+
+Run the existing AVP1 replay from the `example/` directory:
+
+```bash
+python teleop_sim.py --input replay --file data/avp1.pkl --robot sharpa --hand right
+```
+
+Render the source skeleton and robot side by side from four views (requires FFmpeg):
+
+```bash
+python test/render_sharpa_skeleton_replay.py
+```
+
+The renderer writes `output/sharpa_avp1_source_vs_current_4views_h264.mp4` and a preview PNG. The branch also includes these static figures:
+
+![Sharpa AVP1 source skeleton and retargeted hand, four views](example/output/sharpa_avp1_source_vs_current_4views_h264.png)
+
+![Sharpa right thumb joint names and directions](example/output/sharpa_right_thumb_joint_directions.png)
+
+This documents retarget pose behavior only; stable object grasping has not been established by this branch.
+
 ### Real Hardware
 
 `teleop_real.py` provides real-hardware output drivers for **Wuji Hand**, **Shadow Hand** (TCP bridge), **Inspire Hand** (serial), and **Gaia Hand20** (official HandSDK).
