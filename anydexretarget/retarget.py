@@ -57,6 +57,7 @@ class Retargeter:
     2. Optional rotation adjustment (configured via mediapipe_rotation)
     3. IK optimization (TipDirVec/FullHandVec/Adaptive)
     4. Low-pass filtering for smooth output
+    5. Optional joint command shaping
 
     Attributes:
         optimizer: The underlying optimizer instance
@@ -94,6 +95,25 @@ class Retargeter:
         self.rotation_xyz = _resolve_hand_side_config(
             retarget_config.get('mediapipe_rotation', {}), self.hand_side
         )
+
+        self._thumb_positive_curve = None
+        curve = _resolve_hand_side_config(
+            retarget_config.get('thumb_positive_curve', {}), self.hand_side
+        )
+        if curve.get('enabled', False):
+            joint = curve['joint']
+            names = self.optimizer.robot.dof_joint_names
+            if joint not in names:
+                raise ValueError(f'Unknown thumb_positive_curve joint: {joint}')
+            idx = names.index(joint)
+            upper = float(self.optimizer.opt_upper_bounds[idx])
+            boost = float(curve['boost'])
+            scale = float(curve['scale_rad'])
+            if not 0.0 <= boost <= 1.0 or not np.isfinite(scale) or scale <= 0.0:
+                raise ValueError('thumb_positive_curve requires 0 <= boost <= 1 and finite scale_rad > 0')
+            if not np.isfinite(upper) or upper <= 0.0:
+                raise ValueError(f'thumb_positive_curve joint needs a finite positive upper limit: {joint}')
+            self._thumb_positive_curve = (idx, upper, boost, scale)
 
     @classmethod
     def from_yaml(cls, yaml_path: str, hand_side: str = "right") -> "Retargeter":
@@ -147,11 +167,7 @@ class Retargeter:
         # Solve IK
         qpos = self.optimizer.solve(mediapipe_kp)
 
-        # Apply filter
-        if apply_filter:
-            qpos = self.lp_filter.next(qpos)
-
-        return qpos
+        return self._joint_command(qpos, apply_filter)
 
     def retarget_verbose(
         self,
@@ -167,9 +183,9 @@ class Retargeter:
         Returns:
             Tuple of (qpos, verbose_dict) where verbose_dict contains:
                 - mediapipe_kp: Transformed keypoints
-                - qpos_unfiltered: Joint angles before filtering
-                - qpos: Final joint angles
-                - cost: Optimization cost
+                - qpos_unfiltered: Raw IK angles before filtering and shaping
+                - qpos: Final joint commands
+                - cost: Optimization cost of the raw IK angles
                 - pinch_alphas: (AdaptiveOptimizer only) alpha values
         """
         # Apply coordinate transformation
@@ -182,17 +198,13 @@ class Retargeter:
         # Solve IK
         qpos = self.optimizer.solve(mediapipe_kp)
 
-        # Apply filter
-        if apply_filter:
-            filtered_qpos = self.lp_filter.next(qpos)
-        else:
-            filtered_qpos = qpos
+        command_qpos = self._joint_command(qpos, apply_filter)
 
         # Build verbose dict
         verbose_dict = {
             'mediapipe_kp': mediapipe_kp.copy(),
             'qpos_unfiltered': qpos.copy(),
-            'qpos': filtered_qpos.copy(),
+            'qpos': command_qpos.copy(),
             'cost': self.optimizer.compute_cost(qpos, mediapipe_kp),
         }
 
@@ -200,7 +212,21 @@ class Retargeter:
         if hasattr(self.optimizer, '_compute_pinch_alpha'):
             verbose_dict['pinch_alphas'] = self.optimizer._compute_pinch_alpha(mediapipe_kp)
 
-        return filtered_qpos, verbose_dict
+        return command_qpos, verbose_dict
+
+    def _joint_command(self, qpos: np.ndarray, apply_filter: bool) -> np.ndarray:
+        """Shape the outgoing command without feeding the boost back to IK or filtering."""
+        command = self.lp_filter.next(qpos) if apply_filter else qpos
+        if self._thumb_positive_curve is not None:
+            idx, upper, boost, scale = self._thumb_positive_curve
+            angle = float(command[idx])
+            if 0.0 < angle < upper and boost > 0.0:
+                # Use only a fraction of the remaining travel, avoiding early
+                # saturation. Relative gain falls from 1 + boost*upper/scale to 1.
+                if not apply_filter:
+                    command = command.copy()  # Do not mutate the raw IK output.
+                command[idx] = angle + (upper - angle) * boost * angle / (angle + scale)
+        return command
 
     def _apply_rotation(self, keypoints: np.ndarray) -> np.ndarray:
         """Apply rotation adjustment to keypoints.

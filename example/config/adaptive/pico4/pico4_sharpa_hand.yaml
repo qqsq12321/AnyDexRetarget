@@ -24,6 +24,14 @@ retarget:
 
   # FullHandVec parameters
   w_full_hand: 1.0             # Full hand vec weight
+  # Boost only positive J1 (CMC_FE) commands, with less gain at larger angles.
+  # Apply after low-pass filtering; do not alter the underlying IK solution.
+  thumb_positive_curve:
+    right:
+      enabled: true
+      joint: right_thumb_CMC_FE
+      boost: 0.18
+      scale_rad: 0.50
   pinch_scaling: 1.2427
   alpha: 1.0
   w_contact: 6.0
