@@ -77,6 +77,50 @@ class ThumbJ1CurveTest(unittest.TestCase):
                 else:
                     self.assertEqual(output[idx], reference[idx])
 
+    def test_pico_config_disables_pinch_and_thumb_vector_loss_only(self):
+        retargeter = Retargeter.from_yaml(CONFIG)
+        optimizer = retargeter.optimizer
+        self.assertFalse(optimizer.enable_pinch_optimization)
+        self.assertEqual(optimizer.w_contact, 0.0)
+        self.assertEqual(optimizer.w_thumb_full_hand, 0.0)
+        self.assertEqual(optimizer.w_full_hand, 1.0)
+
+        # Pinched source landmarks must not trigger alpha/contact optimization.
+        keypoints = np.zeros((21, 3), dtype=np.float64)
+        keypoints[0] = [0.0, 0.0, 0.0]
+        for finger, base in enumerate(([0.01, 0.0, 0.0], [0.0, 0.02, 0.0],
+                                       [-0.01, 0.02, 0.0], [-0.02, 0.01, 0.0],
+                                       [-0.03, 0.0, 0.0])):
+            for joint in range(4):
+                keypoints[1 + finger * 4 + joint] = np.asarray(base) + [0, joint * 0.01, 0]
+        keypoints[4] = keypoints[8]  # thumb and index tips coincide
+        alphas = optimizer._compute_pinch_alpha(keypoints)
+        np.testing.assert_array_equal(alphas, np.zeros(optimizer.num_fingers))
+        tip, dirs, full = optimizer._compute_adaptive_targets(keypoints, alphas)
+
+        def evaluate(target_full):
+            objective = optimizer._get_objective_analytical(
+                tip, dirs, target_full, alphas, None
+            )
+            x = optimizer._get_init_qpos(None)
+            grad = np.empty_like(x)
+            value = objective(x, grad)
+            return value, grad
+
+        baseline_value, baseline_grad = evaluate(full)
+        thumb_only_changed = full.copy()
+        nf = optimizer.num_fingers
+        thumb_only_changed[[0, nf, 2 * nf]] += np.array([[0.03, -0.02, 0.01]])
+        thumb_value, thumb_grad = evaluate(thumb_only_changed)
+        self.assertAlmostEqual(thumb_value, baseline_value, places=10)
+        np.testing.assert_allclose(thumb_grad, baseline_grad, atol=1e-10, rtol=1e-10)
+
+        index_changed = full.copy()
+        index_changed[[1, nf + 1, 2 * nf + 1]] += np.array([[0.03, -0.02, 0.01]])
+        index_value, index_grad = evaluate(index_changed)
+        self.assertNotAlmostEqual(index_value, baseline_value, places=6)
+        self.assertGreater(np.linalg.norm(index_grad - baseline_grad), 1e-6)
+
     def test_left_and_mediapipe_are_unchanged(self):
         mediapipe = CONFIG.parents[1] / 'mediapipe/mediapipe_sharpa_hand.yaml'
         for config, side in ((CONFIG, 'left'), (mediapipe, 'right')):

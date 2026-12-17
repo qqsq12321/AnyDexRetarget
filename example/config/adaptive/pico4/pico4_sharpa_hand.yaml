@@ -1,6 +1,6 @@
 # AdaptiveOptimizerAnalytical Configuration for Pico 4 data
-# Adaptive blend: TipDirVec when pinching, FullHandVec otherwise
-# Loss: L = Σ (α_i * L_tip_dir_vec_i + (1-α_i) * L_full_hand_i) + norm_delta * ||Δq||²
+# Pico 4 → Sharpa Adaptive mapping; pinch/contact objectives are disabled below.
+# Four non-thumb fingers use FullHandVec; thumb Cartesian vector loss is disabled.
 # Uses Huber loss + analytical gradients + NLopt SLSQP
 
 optimizer:
@@ -24,6 +24,11 @@ retarget:
 
   # FullHandVec parameters
   w_full_hand: 1.0             # Full hand vec weight
+  # Use the Pico skeleton as-is: do not infer a pinch objective from tip proximity.
+  enable_pinch_optimization: false
+  # Keep FullHandVec on index/middle/ring/pinky, but leave the thumb entirely
+  # out of the Cartesian vector objective so J1 is not pulled to a target pose.
+  w_thumb_full_hand: 0.0
   # Boost only positive J1 (CMC_FE) commands, with less gain at larger angles.
   # Apply after low-pass filtering; do not alter the underlying IK solution.
   thumb_positive_curve:
@@ -32,23 +37,13 @@ retarget:
       joint: right_thumb_CMC_FE
       boost: 0.18
       scale_rad: 0.50
-  pinch_scaling: 1.2427
-  alpha: 1.0
-  w_contact: 6.0
+  w_contact: 0.0
   segment_scaling:
     thumb: [0.888, 2.326, 1.391, 0.957]
     index: [1.158, 1.223, 1.497, 1.227]
     middle: [1.199, 1.03, 1.275, 1.038]
     ring: [1.185, 1.094, 1.524, 1.22]
     pinky: [1.139, 1.745, 1.874, 1.345]
-
-  # Pinch distance thresholds (cm) for each finger
-  # d < d1: TipDirVec mode (α=1), d > d2: FullHandVec mode (α=0)
-  pinch_thresholds:
-    index: {d1: 2.0, d2: 4.0}
-    middle: {d1: 2.0, d2: 4.0}
-    ring: {d1: 2.0, d2: 4.0}
-    pinky: {d1: 2.0, d2: 4.0}
 
   # MediaPipe rotation adjustment (degrees)
   mediapipe_rotation:

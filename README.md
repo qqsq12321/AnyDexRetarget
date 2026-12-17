@@ -23,7 +23,13 @@ python example/teleop_real.py \
 
 `--config` is resolved relative to `example/`, so the argument omits that prefix. If you connect Pico directly, use `--pico4-mode direct` instead and do not run the local relay at the same time. Omitting `--config` with these input, robot, and optimizer options selects the same file.
 
-The curve boosts positive J1 (CMC_FE) angles after filtering: `+5° → +7.8°`, `+30° → +37.4°`, and `+90° → +92.7°`. The relative gain is highest for small positive angles and returns to 1 at the joint limit. Zero, negative angles, J5, and all other joints remain unchanged. Under `retarget.thumb_positive_curve.right`, lower `boost` for a gentler response or set `enabled: false` to restore the original output. The curve has been tested offline, not retested on Pico hardware.
+### Assessment and this change
+
+The repository's Pico input parser selects 21 positions from the 26 joints supplied by Pico and translates them to the wrist origin; it does not synthesize a pinch pose. Thus, it is plausible that Pico's upstream tracker estimates the thumb too close to the other fingers, but that cannot be confirmed from this code alone and should be checked against the incoming skeleton. A confirmed issue in the old Pico Adaptive config is that it computed pinch alpha from fingertip distances and enabled contact loss, which deliberately biases the retarget solution toward a pinch when tips approach.
+
+This Pico-specific config now disables pinch alpha/contact and sets the thumb FullHandVec weight to zero. Index, middle, ring, and pinky retain FullHandVec vector loss; the thumb has no fingertip/chain vector target pulling it toward the tracked pose, allowing J1 to move more freely. Temporal smoothing regularization on the joints remains, as does the positive-J1 output curve. If the upstream Pico skeleton itself places the thumb near the other fingers, disabling retarget pinch loss will not correct those source coordinates, but it prevents the optimizer from further reinforcing the pinch.
+
+The curve boosts positive J1 (CMC_FE) angles after filtering: `+5° → +7.8°`, `+30° → +37.4°`, and `+90° → +92.7°`. The relative gain is highest for small positive angles and returns to 1 at the joint limit. Zero, negative angles, J5, and all other joints remain unchanged. Under `retarget.thumb_positive_curve.right`, lower `boost` for a gentler response or set `enabled: false` to restore the original output. The curve was verified offline; the new loss configuration has not yet been retested on Pico hardware.
 
 ## AVP1 thumb retargeting and four-view replay
 
