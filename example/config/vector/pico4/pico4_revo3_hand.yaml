@@ -1,0 +1,39 @@
+# BrainCo Revo3 (21 DOF) - vector optimizer, pico4 input
+# Stage-1 profile: every retarget parameter below is copied unchanged from
+# config/vector/pico4/pico4_gaia_hand20.yaml. segment_scaling / pinch_scaling /
+# mediapipe_rotation have NOT been calibrated for Revo3 yet.
+
+optimizer:
+  type: "KeyVectorOptimizer"
+
+robot:
+  type: "revo3_hand"
+
+retarget:
+  huber_delta: 2.0
+  norm_delta: 0.04
+  lp_alpha: 0.2
+
+  scaling_factor: 1.518
+  key_vectors:
+  - {origin: right_hand_base_link, task: right_thumb_retarget_tip, origin_kp: 0, task_kp: 4}
+  - {origin: right_hand_base_link, task: right_index_retarget_tip, origin_kp: 0, task_kp: 8}
+  - {origin: right_hand_base_link, task: right_middle_retarget_tip, origin_kp: 0, task_kp: 12}
+  - {origin: right_hand_base_link, task: right_ring_retarget_tip, origin_kp: 0, task_kp: 16}
+  - {origin: right_hand_base_link, task: right_little_retarget_tip, origin_kp: 0, task_kp: 20}
+  - {origin: right_hand_base_link, task: right_thumb_PIP_link, origin_kp: 0, task_kp: 2}
+  - {origin: right_hand_base_link, task: right_index_PIP_link, origin_kp: 0, task_kp: 6}
+  - {origin: right_hand_base_link, task: right_middle_PIP_link, origin_kp: 0, task_kp: 10}
+  - {origin: right_hand_base_link, task: right_ring_PIP_link, origin_kp: 0, task_kp: 14}
+  - {origin: right_hand_base_link, task: right_little_PIP_link, origin_kp: 0, task_kp: 18}
+
+  mediapipe_rotation:
+    x: -7.0
+    y: -3.0
+    z: -10.0
+
+render:
+  camera:
+    azimuth: 135
+    elevation: -20
+    distance: 0.5
