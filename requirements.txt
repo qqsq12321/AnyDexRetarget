@@ -15,4 +15,5 @@ matplotlib
 # wujihandpy          # Wuji Hand real hardware
 # pyserial            # Inspire Hand real hardware
 # handsdk             # Gaia Hand20 vendor SDK; install the matching wheel separately
+# bc-revo3-sdk        # BrainCo Revo3 SDK; install the wheel listed in example/output/real/drivers_revo3.py
 # pyrealsense2        # Intel RealSense

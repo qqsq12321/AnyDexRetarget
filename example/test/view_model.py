@@ -20,6 +20,8 @@ PRESETS = {
     "rohand_left":  PROJECT_ROOT / "assets/rohand/rohand_left_mujoco.xml",
     "linker_l6_right": PROJECT_ROOT / "assets/linker_l6/linker_l6_right_mujoco.xml",
     "linker_l6_left": PROJECT_ROOT / "assets/linker_l6/linker_l6_left_mujoco.xml",
+    "revo3_right":  PROJECT_ROOT / "assets/revo3_hand/revo3_right_mujoco.xml",
+    "revo3_left":   PROJECT_ROOT / "assets/revo3_hand/revo3_left_mujoco.xml",
     "shadow_right": PROJECT_ROOT / "assets/shadow_hand/scene_right.xml",
     "shadow_left":  PROJECT_ROOT / "assets/shadow_hand/scene_left.xml",
     "allegro":      PROJECT_ROOT / "assets/allegro_hand/scene_right.xml",

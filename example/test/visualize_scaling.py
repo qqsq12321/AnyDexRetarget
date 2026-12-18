@@ -302,7 +302,7 @@ def main():
     parser.add_argument('--robot', type=str, default='allegro',
         choices=['shadow', 'wuji', 'allegro', 'leap',
                  'inspire', 'ability', 'svh', 'rohand',
-                 'linkerhand_l21', 'linker_l6', 'linker_l20', 'unitree_dex5', 'sharpa', 'gaia'],
+                 'linkerhand_l21', 'linker_l6', 'linker_l20', 'unitree_dex5', 'sharpa', 'gaia', 'revo3'],
                         help='Robot hand type (default: allegro)')
     parser.add_argument('--hand', type=str, default='right', choices=['left', 'right'])
     # Offline only: frames are read straight from the file, not through a device.
@@ -317,7 +317,7 @@ def main():
         "shadow": "shadow_hand", "wuji": "wuji_hand", "allegro": "allegro_hand",
         "leap": "leap_hand", "inspire": "inspire_hand", "ability": "ability_hand",
         "svh": "svh_hand", "rohand": "rohand", "linkerhand_l21": "linkerhand_l21",
-        "linker_l6": "linker_l6", "linker_l20": "linker_l20", "unitree_dex5": "unitree_dex5_hand", "sharpa": "sharpa_hand", "gaia": "gaia_hand20",
+        "linker_l6": "linker_l6", "linker_l20": "linker_l20", "unitree_dex5": "unitree_dex5_hand", "sharpa": "sharpa_hand", "gaia": "gaia_hand20", "revo3": "revo3_hand",
     }
     robot_file = robot_name_map.get(args.robot, args.robot)
     cfg = args.config if args.config else f"config/adaptive/mediapipe/mediapipe_{robot_file}.yaml"

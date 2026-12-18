@@ -34,7 +34,7 @@ https://github.com/user-attachments/assets/e3a2432a-129f-4b76-98c7-a4834b7240ba
 
 ## 特性
 
-- **多灵巧手支持**：Shadow Hand、Wuji Hand、Inspire Hand、Gaia Hand20 等 13 款灵巧手开箱即用
+- **多灵巧手支持**：Shadow Hand、Wuji Hand、Inspire Hand、Gaia Hand20 等 14 款灵巧手开箱即用
 - **三种优化器**：`adaptive`（对指感知，默认）、`vector`（关键向量匹配）和 `dexpilot`（自适应距离投影，用于稳定抓取）
 - **高精度对指**：自适应优化，精确的拇指-手指接触
 - **实时性能**：解析梯度 + NLopt SLSQP（~2ms/帧）
@@ -87,6 +87,7 @@ example/config/
 | **Unitree Dex5** | `unitree_dex5` | `unitree_dex5_hand` | Unitree Dex5 |
 | **Sharpa Hand** | `sharpa` | `sharpa_hand` | Sharpa Wave 灵巧手，5 指 / 22 DOF |
 | **Gaia Hand20** | `gaia` | `gaia_hand20` | Gaia Hand20，5 指灵巧手 |
+| **BrainCo Revo3** | `revo3` | `revo3_hand` | BrainCo Revo3，5 指 / 21 自由度（仿真 + 通过 `teleop_real.py` 驱动真机；初始参数，仅 pico4 adaptive 的 `segment_scaling` 已标定） |
 
 > **Noitom 配置说明：** 目前仅对 `shadow_hand`、`wuji_hand`、`inspire_hand` 进行了大致的 Noitom 参数匹配。如需精调人手与灵巧手之间的映射精度，建议运行 `debug_skeleton.py` 可视化三套骨架进行对比：**蓝色** = 原始输入、**绿色** = scaling 后的目标、**红色** = 重定向后的 FK 结果。根据骨架大小差异调整对应 YAML 配置文件中的参数（`scaling`、`segment_scaling`、`key_vectors[].scale` 等）。
 >
@@ -231,7 +232,7 @@ python teleop_sim.py --input replay --file path/to/record.pkl --robot shadow --h
 
 ### 真机控制
 
-`teleop_real.py` 已提供 **Wuji Hand**、**Shadow Hand**（TCP 桥接）、**Inspire Hand**（串口）和 **Gaia Hand20**（官方 HandSDK）的真机输出驱动。
+`teleop_real.py` 已提供 **Wuji Hand**、**Shadow Hand**（TCP 桥接）、**Inspire Hand**（串口）、**Gaia Hand20**（官方 HandSDK）和 **BrainCo Revo3**（官方 bc-revo3-sdk，RS485）的真机输出驱动。
 
 ```bash
 cd example

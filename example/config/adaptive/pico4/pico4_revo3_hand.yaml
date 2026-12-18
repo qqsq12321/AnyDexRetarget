@@ -1,0 +1,56 @@
+# BrainCo Revo3 (21 DOF) - adaptive optimizer, pico4 input
+# Stage-1 profile: every retarget parameter below is copied unchanged from
+# config/adaptive/pico4/pico4_gaia_hand20.yaml, except segment_scaling which is
+# calibrated for Revo3. pinch_scaling / mediapipe_rotation are NOT calibrated yet.
+
+optimizer:
+  type: "AdaptiveOptimizerAnalytical"
+
+robot:
+  type: "revo3_hand"
+
+retarget:
+  # Huber loss thresholds
+  huber_delta: 2.0             # Position Huber threshold (cm)
+  huber_delta_dir: 0.5         # Direction Huber threshold
+
+  # Regularization
+  norm_delta: 0.04             # Velocity regularization weight
+
+  # TipDirVec parameters
+  w_pos: 5.0                   # Tip position weight (wrist → tip vectors)
+  w_dir: 1.0                   # Avoid distal direction dominating the whole finger pose
+  project_tip_dir: false       # Whether to project tip direction
+
+  # FullHandVec parameters
+  w_full_hand: 1.0             # Full hand vec weight
+  pinch_scaling: 1.2
+  alpha: 1.0
+  w_contact: 6.0
+  segment_scaling:
+    # Calibrated for Revo3 with calibrate_scaling.py (Pico 4, right hand, open-hand capture)
+    thumb: [1.481, 2.302, 1.162, 1.112]
+    index: [1.231, 1.674, 1.433, 1.315]
+    middle: [1.343, 1.411, 1.221, 1.107]
+    ring: [1.36, 1.496, 1.463, 1.307]
+    pinky: [1.237, 2.39, 1.789, 1.431]
+
+  # Pinch distance thresholds (cm) for each finger
+  # d < d1: TipDirVec mode (α=1), d > d2: FullHandVec mode (α=0)
+  pinch_thresholds:
+    index: {d1: 2.0, d2: 4.0}
+    middle: {d1: 2.0, d2: 4.0}
+    ring: {d1: 2.0, d2: 4.0}
+    pinky: {d1: 2.0, d2: 4.0}
+
+  # MediaPipe rotation adjustment (degrees)
+  mediapipe_rotation:
+    x: -7.0
+    y: -3.0
+    z: -10.0
+
+render:
+  camera:
+    azimuth: 135
+    elevation: -20
+    distance: 0.5
