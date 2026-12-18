@@ -1,0 +1,315 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="revo3_right">
+  <compiler angle="radian" meshdir="." autolimits="true" inertiafromgeom="false" />
+  <option timestep="0.002" gravity="0 0 0" integrator="implicitfast" />
+  <statistic center="0 0 0.1" extent="0.25" />
+  <visual>
+    <global offwidth="1280" offheight="1280" />
+    <quality shadowsize="4096" />
+  </visual>
+  <default>
+    <joint damping="0.08" armature="0.0001" limited="true" />
+    <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" />
+    <position kp="8" kv="0.3" ctrllimited="true" />
+  </default>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072" />
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300" />
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2" />
+    <mesh name="right_hand_base_link_mesh_0" file="meshes/right/right_hand_base_link.STL" />
+    <mesh name="right_index_MPR_link_mesh_0" file="meshes/right/right_index_MPR_link.STL" />
+    <mesh name="right_index_MCP_link_mesh_0" file="meshes/right/right_index_MCP_link.STL" />
+    <mesh name="right_index_MCP_rubber_link_mesh_0" file="meshes/right/right_index_MCP_rubber_link.STL" />
+    <mesh name="right_index_MCP_touch_link_mesh_0" file="meshes/right/right_index_MCP_touch_link.STL" />
+    <mesh name="right_index_PIP_link_mesh_0" file="meshes/right/right_index_PIP_link.STL" />
+    <mesh name="right_index_DIP_link_mesh_0" file="meshes/right/right_index_DIP_link__revo3_silicone_2162u_approx.stl" />
+    <mesh name="right_index_DIP_link_mesh_1" file="meshes/right/right_index_DIP_link__revo3_polished_aluminum.stl" />
+    <mesh name="right_index_DIP_rubber_link_mesh_0" file="meshes/right/right_index_DIP_rubber_link.STL" />
+    <mesh name="right_index_PIP_rubber_link_mesh_0" file="meshes/right/right_index_PIP_rubber_link.STL" />
+    <mesh name="right_index_PIP_touch_link_mesh_0" file="meshes/right/right_index_PIP_touch_link.STL" />
+    <mesh name="right_little_MPR_link_mesh_0" file="meshes/right/right_little_MPR_link.STL" />
+    <mesh name="right_little_MCP_link_mesh_0" file="meshes/right/right_little_MCP_link.STL" />
+    <mesh name="right_little_MCP_rubber_link_mesh_0" file="meshes/right/right_little_MCP_rubber_link.STL" />
+    <mesh name="right_little_MCP_touch_link_mesh_0" file="meshes/right/right_little_MCP_touch_link.STL" />
+    <mesh name="right_little_PIP_link_mesh_0" file="meshes/right/right_little_PIP_link.STL" />
+    <mesh name="right_little_DIP_link_mesh_0" file="meshes/right/right_little_DIP_link__revo3_silicone_2162u_approx.stl" />
+    <mesh name="right_little_DIP_link_mesh_1" file="meshes/right/right_little_DIP_link__revo3_polished_aluminum.stl" />
+    <mesh name="right_little_DIP_rubber_link_mesh_0" file="meshes/right/right_little_DIP_rubber_link.STL" />
+    <mesh name="right_little_PIP_rubber_link_mesh_0" file="meshes/right/right_little_PIP_rubber_link.STL" />
+    <mesh name="right_little_PIP_touch_link_mesh_0" file="meshes/right/right_little_PIP_touch_link.STL" />
+    <mesh name="right_middle_MPR_link_mesh_0" file="meshes/right/right_middle_MPR_link.STL" />
+    <mesh name="right_middle_MCP_link_mesh_0" file="meshes/right/right_middle_MCP_link.STL" />
+    <mesh name="right_middle_MCP_rubber_link_mesh_0" file="meshes/right/right_middle_MCP_rubber_link.STL" />
+    <mesh name="right_middle_MCP_touch_link_mesh_0" file="meshes/right/right_middle_MCP_touch_link.STL" />
+    <mesh name="right_middle_PIP_link_mesh_0" file="meshes/right/right_middle_PIP_link.STL" />
+    <mesh name="right_middle_DIP_link_mesh_0" file="meshes/right/right_middle_DIP_link__revo3_silicone_2162u_approx.stl" />
+    <mesh name="right_middle_DIP_link_mesh_1" file="meshes/right/right_middle_DIP_link__revo3_polished_aluminum.stl" />
+    <mesh name="right_middle_DIP_rubber_link_mesh_0" file="meshes/right/right_middle_DIP_rubber_link.STL" />
+    <mesh name="right_middle_PIP_rubber_link_mesh_0" file="meshes/right/right_middle_PIP_rubber_link.STL" />
+    <mesh name="right_middle_PIP_touch_link_mesh_0" file="meshes/right/right_middle_PIP_touch_link.STL" />
+    <mesh name="right_palm_link_mesh_0" file="meshes/right/right_palm_link__revo3_white_pc.stl" />
+    <mesh name="right_palm_link_mesh_1" file="meshes/right/right_palm_link__revo3_aluminum.stl" />
+    <mesh name="right_palm_rubber_link_mesh_0" file="meshes/right/right_palm_rubber_link.STL" />
+    <mesh name="right_palm_touch_link_mesh_0" file="meshes/right/right_palm_touch_link.STL" />
+    <mesh name="right_ring_MPR_link_mesh_0" file="meshes/right/right_ring_MPR_link.STL" />
+    <mesh name="right_ring_MCP_link_mesh_0" file="meshes/right/right_ring_MCP_link.STL" />
+    <mesh name="right_ring_MCP_rubber_link_mesh_0" file="meshes/right/right_ring_MCP_rubber_link.STL" />
+    <mesh name="right_ring_MCP_touch_link_mesh_0" file="meshes/right/right_ring_MCP_touch_link.STL" />
+    <mesh name="right_ring_PIP_link_mesh_0" file="meshes/right/right_ring_PIP_link.STL" />
+    <mesh name="right_ring_DIP_link_mesh_0" file="meshes/right/right_ring_DIP_link__revo3_silicone_2162u_approx.stl" />
+    <mesh name="right_ring_DIP_link_mesh_1" file="meshes/right/right_ring_DIP_link__revo3_polished_aluminum.stl" />
+    <mesh name="right_ring_DIP_rubber_link_mesh_0" file="meshes/right/right_ring_DIP_rubber_link.STL" />
+    <mesh name="right_ring_PIP_rubber_link_mesh_0" file="meshes/right/right_ring_PIP_rubber_link.STL" />
+    <mesh name="right_ring_PIP_touch_link_mesh_0" file="meshes/right/right_ring_PIP_touch_link.STL" />
+    <mesh name="right_thumb_CMP_link_mesh_0" file="meshes/right/right_thumb_CMP_link.STL" />
+    <mesh name="right_thumb_CMR_link_mesh_0" file="meshes/right/right_thumb_CMR_link.STL" />
+    <mesh name="right_thumb_MCP_link_mesh_0" file="meshes/right/right_thumb_MCP_link.STL" />
+    <mesh name="right_thumb_MCP_rubber_link_mesh_0" file="meshes/right/right_thumb_MCP_rubber_link.STL" />
+    <mesh name="right_thumb_MCP_touch_link_mesh_0" file="meshes/right/right_thumb_MCP_touch_link.STL" />
+    <mesh name="right_thumb_PIP_link_mesh_0" file="meshes/right/right_thumb_PIP_link.STL" />
+    <mesh name="right_thumb_DIP_link_mesh_0" file="meshes/right/right_thumb_DIP_link__revo3_silicone_2162u_approx.stl" />
+    <mesh name="right_thumb_DIP_link_mesh_1" file="meshes/right/right_thumb_DIP_link__revo3_polished_aluminum.stl" />
+    <mesh name="right_thumb_DIP_rubber_link_mesh_0" file="meshes/right/right_thumb_DIP_rubber_link.STL" />
+    <mesh name="right_thumb_PIP_rubber_link_mesh_0" file="meshes/right/right_thumb_PIP_rubber_link.STL" />
+    <mesh name="right_thumb_PIP_touch_link_mesh_0" file="meshes/right/right_thumb_PIP_touch_link.STL" />
+  </asset>
+  <worldbody>
+    <light pos="0 0 1.5" dir="0 0 -1" directional="true" />
+    <light pos="0.5 0.5 1" dir="-0.5 -0.5 -1" />
+    <geom name="floor" pos="0 0 -0.001" size="0 0 0.05" type="plane" material="groundplane" />
+    <body name="right_hand_base_link">
+      <inertial pos="-0.00345736 0.00054338 0.03983468" mass="0.462" diaginertia="0.00080601 0.0006104 0.00041275" />
+      <geom name="right_hand_base_link_visual_0" mesh="right_hand_base_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+      <body name="right_index_MPR_link" pos="-0.00729368998766236 0.036976393244618 0.0978111781534073">
+        <inertial pos="-0.00038049745169347 0.000614192898352905 0.00542755670552386" mass="0.013" diaginertia="4.2e-07 4.2e-07 4.2e-07" />
+        <joint name="right_index_MPR_joint" type="hinge" axis="-0.99835714347749 0.0572975918787191 0" range="-0.17453292519943295 0.5235987755982988" />
+        <geom name="right_index_MPR_link_visual_0" mesh="right_index_MPR_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+        <body name="right_index_MCP_link" pos="0.00185797304403404 0.000875573004293424 0.0159806171918112">
+          <inertial pos="2.57792996813145e-05 0.0014067468360359 0.0229090459870386" mass="0.0658" diaginertia="1.192e-05 1.164e-05 3.76e-06" />
+          <joint name="right_index_MCP_joint" type="hinge" axis="0.0571896789948211 0.996482943134821 -0.0612460991234106" range="-0.08726646259971647 1.5707963267948966" />
+          <geom name="right_index_MCP_link_visual_0" mesh="right_index_MCP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+          <body name="right_index_MCP_rubber_link">
+            <geom name="right_index_MCP_rubber_link_visual_0" mesh="right_index_MCP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+          </body>
+          <body name="right_index_MCP_touch_link">
+            <geom name="right_index_MCP_touch_link_visual_0" mesh="right_index_MCP_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+          </body>
+          <body name="right_index_PIP_link" pos="0.000221764554223515 0.00287108870207142 0.0469200922786802">
+            <inertial pos="0.000944062484851667 0.00101335630679797 0.0182453913543243" mass="0.0332" diaginertia="2.52e-06 2.33e-06 1.84e-06" />
+            <joint name="right_index_PIP_joint" type="hinge" axis="0.0571896789948195 0.996482943134821 -0.0612460991234103" range="-0.13962634015954636 1.5882496193148399" />
+            <geom name="right_index_PIP_link_visual_0" mesh="right_index_PIP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+            <body name="right_index_DIP_link" pos="0.000140546972590664 0.00180309239696645 0.0294678139594432">
+              <inertial pos="0.00217658189063865 0.000810607858328783 0.0150194801752339" mass="0.011" diaginertia="6.68344605286e-07 6.68895415313e-07 5.51930481852e-07" />
+              <joint name="right_index_DIP_joint" type="hinge" axis="0.057189678994825 0.996482943134821 -0.061246099123401" range="-0.3141592653589793 1.5882496193148399" />
+              <geom name="right_index_DIP_link_visual_0" mesh="right_index_DIP_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+              <geom name="right_index_DIP_link_visual_1" mesh="right_index_DIP_link_mesh_1" rgba="0.86 0.88 0.92 1" />
+              <body name="right_index_DIP_rubber_link">
+                <geom name="right_index_DIP_rubber_link_visual_0" mesh="right_index_DIP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+              </body>
+              <body name="right_index_retarget_tip" pos="-0.0011 0.0017 0.0272" />
+              <body name="right_index_tip_Link" pos="0.0084 0.0005 0.01" />
+            </body>
+            <body name="right_index_PIP_rubber_link">
+              <geom name="right_index_PIP_rubber_link_visual_0" mesh="right_index_PIP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+            </body>
+            <body name="right_index_PIP_touch_link">
+              <geom name="right_index_PIP_touch_link_visual_0" mesh="right_index_PIP_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right_little_MPR_link" pos="-0.00702324534241969 -0.0365118989929991 0.0905157916992934">
+        <inertial pos="-0.000458194149581521 -0.000103341258326533 0.00546450539392881" mass="0.013" diaginertia="4.2e-07 4.2e-07 4.2e-07" />
+        <joint name="right_little_MPR_joint" type="hinge" axis="-0.998363207212642 -0.0571125018185487 -0.00301141496872135" range="-0.5235987755982988 0.17453292519943295" />
+        <geom name="right_little_MPR_link_visual_0" mesh="right_little_MPR_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+        <body name="right_little_MCP_link" pos="0.00180966648562762 -0.000878675609979826 0.0159859893072852">
+          <inertial pos="2.58503662266133e-05 -0.00140628167795138 0.0229090638567875" mass="0.0658" diaginertia="1.192e-05 1.164e-05 3.76e-06" />
+          <joint name="right_little_MCP_joint" type="hinge" axis="-0.0571896789757587 0.996482943139 0.0612460990732217" range="-0.08726646259971647 1.5707963267948966" />
+          <geom name="right_little_MCP_link_visual_0" mesh="right_little_MCP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+          <body name="right_little_MCP_rubber_link">
+            <geom name="right_little_MCP_rubber_link_visual_0" mesh="right_little_MCP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+          </body>
+          <body name="right_little_MCP_touch_link">
+            <geom name="right_little_MCP_touch_link_visual_0" mesh="right_little_MCP_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+          </body>
+          <body name="right_little_PIP_link" pos="7.99016655647876E-05 -0.00287922592171121 0.0469200496920893">
+            <inertial pos="0.0010921637508148 -0.0011120746029774 0.0182388508304438" mass="0.0332" diaginertia="2.52e-06 2.33e-06 1.84e-06" />
+            <joint name="right_little_PIP_joint" type="hinge" axis="-0.0571896789757601 0.996482943138999 0.0612460990732252" range="-0.13962634015954636 1.5882496193148399" />
+            <geom name="right_little_PIP_link_visual_0" mesh="right_little_PIP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+            <body name="right_little_DIP_link" pos="5.14511189704386E-05 -0.00180820433011683 0.0294677909771798">
+              <inertial pos="0.00240993382326676 -0.000902826418012859 0.0150171096742269" mass="0.011" diaginertia="6.68170327033e-07 6.68827426001e-07 5.51742651112e-07" />
+              <joint name="right_little_DIP_joint" type="hinge" axis="-0.0571896789757549 0.996482943138999 0.0612460990732302" range="-0.3141592653589793 1.5882496193148399" />
+              <geom name="right_little_DIP_link_visual_0" mesh="right_little_DIP_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+              <geom name="right_little_DIP_link_visual_1" mesh="right_little_DIP_link_mesh_1" rgba="0.86 0.88 0.92 1" />
+              <body name="right_little_DIP_rubber_link">
+                <geom name="right_little_DIP_rubber_link_visual_0" mesh="right_little_DIP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+              </body>
+              <body name="right_little_retarget_tip" pos="-0.0011 -0.0014 0.0272" />
+              <body name="right_little_tip_Link" pos="0.0084 -0.0012185 0.01" />
+            </body>
+            <body name="right_little_PIP_rubber_link">
+              <geom name="right_little_PIP_rubber_link_visual_0" mesh="right_little_PIP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+            </body>
+            <body name="right_little_PIP_touch_link">
+              <geom name="right_little_PIP_touch_link_visual_0" mesh="right_little_PIP_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right_middle_MPR_link" pos="-0.00794102299681282 0.0125316383697077 0.107927151340908">
+        <inertial pos="-0.0003435610221717 0.000376462389380952 0.00543917508265978" mass="0.013" diaginertia="4.2e-07 4.2e-07 4.2e-07" />
+        <joint name="right_middle_MPR_joint" type="hinge" axis="-0.999807814707845 0.019186925647608 0.00402436744312752" range="-0.3490658503988659 0.4363323129985824" />
+        <geom name="right_middle_MPR_link_visual_0" mesh="right_middle_MPR_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+        <body name="right_middle_MCP_link" pos="0.00187499938080231 0.000291231468728885 0.0159999493531395">
+          <inertial pos="-5.20948131824111e-05 0.000470873041596889 0.0229470327024819" mass="0.0658" diaginertia="1.192e-05 1.167e-05 3.74e-06" />
+          <joint name="right_middle_MCP_joint" type="hinge" axis="0.0191008584448429 0.999608742349558 -0.0204332920745991" range="-0.08726646259971647 1.5707963267948966" />
+          <geom name="right_middle_MCP_link_visual_0" mesh="right_middle_MCP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+          <body name="right_middle_MCP_rubber_link">
+            <geom name="right_middle_MCP_rubber_link_visual_0" mesh="right_middle_MCP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+          </body>
+          <body name="right_middle_MCP_touch_link">
+            <geom name="right_middle_MCP_touch_link_visual_0" mesh="right_middle_MCP_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+          </body>
+          <body name="right_middle_PIP_link" pos="0.000264150501422523 0.00095565154131096 0.0469979185064267">
+            <inertial pos="0.000695275446102113 0.00030720942651229 0.0182735652647584" mass="0.0332" diaginertia="2.52e-06 2.33e-06 1.83e-06" />
+            <joint name="right_middle_PIP_joint" type="hinge" axis="0.0191008584448413 0.999608742349558 -0.0204332920745958" range="-0.13962634015954636 1.5882496193148399" />
+            <geom name="right_middle_PIP_link_visual_0" mesh="right_middle_PIP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+            <body name="right_middle_DIP_link" pos="0.000167169017596249 0.000600164834043841 0.0295166870072403">
+              <inertial pos="0.00182168872586989 0.00024886630450651 0.0150427073363963" mass="0.011" diaginertia="6.68497935779e-07 6.69928867314e-07 5.52599848116e-07" />
+              <joint name="right_middle_DIP_joint" type="hinge" axis="0.0191008584448469 0.999608742349558 -0.0204332920745917" range="-0.3141592653589793 1.5882496193148399" />
+              <geom name="right_middle_DIP_link_visual_0" mesh="right_middle_DIP_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+              <geom name="right_middle_DIP_link_visual_1" mesh="right_middle_DIP_link_mesh_1" rgba="0.86 0.88 0.92 1" />
+              <body name="right_middle_DIP_rubber_link" pos="-0.000167169017596249 -0.000600164834043841 -0.0295166870072403">
+                <geom name="right_middle_DIP_rubber_link_visual_0" mesh="right_middle_DIP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+              </body>
+              <body name="right_middle_retarget_tip" pos="-0.0011 0.0006 0.0272" />
+              <body name="right_middle_tip_Link" pos="0.0084 -0.0 0.01" />
+            </body>
+            <body name="right_middle_PIP_rubber_link">
+              <geom name="right_middle_PIP_rubber_link_visual_0" mesh="right_middle_PIP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+            </body>
+            <body name="right_middle_PIP_touch_link">
+              <geom name="right_middle_PIP_touch_link_visual_0" mesh="right_middle_PIP_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right_palm" pos="0.0155 0 0.055" />
+      <body name="right_palm_link">
+        <geom name="right_palm_link_visual_0" mesh="right_palm_link_mesh_0" rgba="0.94 0.95 0.97 1" />
+        <geom name="right_palm_link_visual_1" mesh="right_palm_link_mesh_1" rgba="0.72 0.74 0.78 1" />
+        <body name="right_palm_led_link" />
+      </body>
+      <body name="right_palm_rubber_link">
+        <geom name="right_palm_rubber_link_visual_0" mesh="right_palm_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+      </body>
+      <body name="right_palm_touch_link">
+        <geom name="right_palm_touch_link_visual_0" mesh="right_palm_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+      </body>
+      <body name="right_ring_MPR_link" pos="-0.00808842265877729 -0.0124508350538634 0.103836133387329">
+        <inertial pos="-0.00038031136159348 0.000139778948725384 0.00545071493807969" mass="0.013" diaginertia="4.2e-07 4.2e-07 4.2e-07" />
+        <joint name="right_ring_MPR_joint" type="hinge" axis="-0.999813819455818 -0.0191527157615282 0.00234518743967805" range="-0.4363323129985824 0.3490658503988659" />
+        <geom name="right_ring_MPR_link_visual_0" mesh="right_ring_MPR_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+        <body name="right_ring_MCP_link" pos="0.00184812472405304 -0.000291808729386601 0.0160030653444649">
+          <inertial pos="-5.212483211719e-05 -0.000469196078867097 0.0229449420637444" mass="0.0658" diaginertia="1.192e-05 1.166e-05 3.74e-06" />
+          <joint name="right_ring_MCP_joint" type="hinge" axis="-0.0191008584234173 0.999608742351176 0.0204332920154781" range="-0.08726646259971647 1.5707963267948966" />
+          <geom name="right_ring_MCP_link_visual_0" mesh="right_ring_MCP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+          <body name="right_ring_MCP_rubber_link">
+            <geom name="right_ring_MCP_rubber_link_visual_0" mesh="right_ring_MCP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+          </body>
+          <body name="right_ring_MCP_touch_link">
+            <geom name="right_ring_MCP_touch_link_visual_0" mesh="right_ring_MCP_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+          </body>
+          <body name="right_ring_PIP_link" pos="0.000185213362502299 -0.000957165097566284 0.0469982650773291">
+            <inertial pos="0.000776232188227917 -0.000411658197564868 0.0182689187857183" mass="0.0332" diaginertia="2.52e-06 2.33e-06 1.83e-06" />
+            <joint name="right_ring_PIP_joint" type="hinge" axis="-0.0191008584234188 0.999608742351175 0.0204332920154819" range="-0.13962634015954636 1.5882496193148399" />
+            <geom name="right_ring_PIP_link_visual_0" mesh="right_ring_PIP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+            <body name="right_ring_DIP_link" pos="0.00011759316658046 -0.00060111663666523 0.0295169067794739">
+              <inertial pos="0.00195094737950979 -0.000302290825550794 0.0150392149063066" mass="0.011" diaginertia="6.68428955066e-07 6.69905766279e-07 5.52526249418e-07" />
+              <joint name="right_ring_DIP_joint" type="hinge" axis="-0.0191008584234135 0.999608742351175 0.0204332920154918" range="-0.3141592653589793 1.5882496193148399" />
+              <geom name="right_ring_DIP_link_visual_0" mesh="right_ring_DIP_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+              <geom name="right_ring_DIP_link_visual_1" mesh="right_ring_DIP_link_mesh_1" rgba="0.86 0.88 0.92 1" />
+              <body name="right_ring_DIP_rubber_link">
+                <geom name="right_ring_DIP_rubber_link_visual_0" mesh="right_ring_DIP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+              </body>
+              <body name="right_ring_retarget_tip" pos="-0.0011 -0.0003 0.0272" />
+              <body name="right_ring_tip_Link" pos="0.0084 -0.000185 0.01" />
+            </body>
+            <body name="right_ring_PIP_rubber_link">
+              <geom name="right_ring_PIP_rubber_link_visual_0" mesh="right_ring_PIP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+            </body>
+            <body name="right_ring_PIP_touch_link">
+              <geom name="right_ring_PIP_touch_link_visual_0" mesh="right_ring_PIP_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right_thumb_CMP_link" pos="0.00199783670091196 0.0195358719276065 0.0520279736546372">
+        <inertial pos="2.16329908803983e-06 -3.58719276064984e-05 -3.49736546371993e-05" mass="0.026" diaginertia="2.03e-06 2.29e-06 2.22e-06" />
+        <joint name="right_thumb_CMP_joint" type="hinge" axis="0 0 -1" range="0 1.9198621771937625" />
+        <geom name="right_thumb_CMP_link_visual_0" mesh="right_thumb_CMP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+        <body name="right_thumb_CMR_link" pos="0 0.0094641273542204 -3.19424156356996E-05">
+          <inertial pos="-0.00128421629304181 0.0060157107181731 -4.05561775565276e-06" mass="0.012" diaginertia="9.29999771711e-07 9.5e-07 5.70000228289e-07" />
+          <joint name="right_thumb_CMR_joint" type="hinge" axis="0 -0.999999985457346 -0.000170544153169872" range="0 1.8500490071139892" />
+          <geom name="right_thumb_CMR_link_visual_0" mesh="right_thumb_CMR_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+          <body name="right_thumb_MCP_link" pos="0 0.0119999521610516 0">
+            <inertial pos="-0.00233557584633663 0.0225088385571215 -1.75928477427507e-05" mass="0.067" diaginertia="1.4220000241e-05 6.6e-06 1.4599999759e-05" />
+            <joint name="right_thumb_MCP_joint" type="hinge" axis="0.142628833818122 0.000168800639916136 -0.989776230907788" range="-0.06981317007977318 1.3264502315156905" />
+            <geom name="right_thumb_MCP_link_visual_0" mesh="right_thumb_MCP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+            <body name="right_thumb_MCP_rubber_link">
+              <geom name="right_thumb_MCP_rubber_link_visual_0" mesh="right_thumb_MCP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+            </body>
+            <body name="right_thumb_MCP_touch_link">
+              <geom name="right_thumb_MCP_touch_link_visual_0" mesh="right_thumb_MCP_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+            </body>
+            <body name="right_thumb_PIP_link" pos="0 0.0426092196906139 0">
+              <inertial pos="-0.00232345925271217 0.0196418044049372 -0.000132130077546795" mass="0.035" diaginertia="4.06999951806e-06 2.69e-06 3.31000048194e-06" />
+              <joint name="right_thumb_PIP_joint" type="hinge" axis="0.142628833818122 0.000168800639916073 -0.989776230907788" range="-0.2617993877991494 1.5533430342749532" />
+              <geom name="right_thumb_PIP_link_visual_0" mesh="right_thumb_PIP_link_mesh_0" rgba="0.72 0.74 0.78 1" />
+              <body name="right_thumb_DIP_link" pos="0.000494631282394927 0.0320003149826219 7.5667780971081E-05">
+                <inertial pos="-0.00292748593422889 0.014830241156613 -0.000247774507052835" mass="0.011" diaginertia="1.5769065283e-06 1.07788565393e-06 1.63378684199e-06" />
+                <joint name="right_thumb_DIP_joint" type="hinge" axis="0.142628833818122 0.000168800639915566 -0.989776230907788" range="-0.15707963267948966 1.7453292519943295" />
+                <geom name="right_thumb_DIP_link_visual_0" mesh="right_thumb_DIP_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+                <geom name="right_thumb_DIP_link_visual_1" mesh="right_thumb_DIP_link_mesh_1" rgba="0.86 0.88 0.92 1" />
+                <body name="right_thumb_DIP_rubber_link">
+                  <geom name="right_thumb_DIP_rubber_link_visual_0" mesh="right_thumb_DIP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+                </body>
+                <body name="right_thumb_retarget_tip" pos="-0.0019 0.0312 0" />
+                <body name="right_thumb_tip_Link" pos="0 0.01 0.0098" />
+              </body>
+              <body name="right_thumb_PIP_rubber_link">
+                <geom name="right_thumb_PIP_rubber_link_visual_0" mesh="right_thumb_PIP_rubber_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+              </body>
+              <body name="right_thumb_PIP_touch_link">
+                <geom name="right_thumb_PIP_touch_link_visual_0" mesh="right_thumb_PIP_touch_link_mesh_0" rgba="0.60 0.61 0.67 1" />
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="right_index_MPR_joint_actuator" joint="right_index_MPR_joint" ctrlrange="-0.17453292519943295 0.5235987755982988" />
+    <position name="right_index_MCP_joint_actuator" joint="right_index_MCP_joint" ctrlrange="-0.08726646259971647 1.5707963267948966" />
+    <position name="right_index_PIP_joint_actuator" joint="right_index_PIP_joint" ctrlrange="-0.13962634015954636 1.5882496193148399" />
+    <position name="right_index_DIP_joint_actuator" joint="right_index_DIP_joint" ctrlrange="-0.3141592653589793 1.5882496193148399" />
+    <position name="right_little_MPR_joint_actuator" joint="right_little_MPR_joint" ctrlrange="-0.5235987755982988 0.17453292519943295" />
+    <position name="right_little_MCP_joint_actuator" joint="right_little_MCP_joint" ctrlrange="-0.08726646259971647 1.5707963267948966" />
+    <position name="right_little_PIP_joint_actuator" joint="right_little_PIP_joint" ctrlrange="-0.13962634015954636 1.5882496193148399" />
+    <position name="right_little_DIP_joint_actuator" joint="right_little_DIP_joint" ctrlrange="-0.3141592653589793 1.5882496193148399" />
+    <position name="right_middle_MPR_joint_actuator" joint="right_middle_MPR_joint" ctrlrange="-0.3490658503988659 0.4363323129985824" />
+    <position name="right_middle_MCP_joint_actuator" joint="right_middle_MCP_joint" ctrlrange="-0.08726646259971647 1.5707963267948966" />
+    <position name="right_middle_PIP_joint_actuator" joint="right_middle_PIP_joint" ctrlrange="-0.13962634015954636 1.5882496193148399" />
+    <position name="right_middle_DIP_joint_actuator" joint="right_middle_DIP_joint" ctrlrange="-0.3141592653589793 1.5882496193148399" />
+    <position name="right_ring_MPR_joint_actuator" joint="right_ring_MPR_joint" ctrlrange="-0.4363323129985824 0.3490658503988659" />
+    <position name="right_ring_MCP_joint_actuator" joint="right_ring_MCP_joint" ctrlrange="-0.08726646259971647 1.5707963267948966" />
+    <position name="right_ring_PIP_joint_actuator" joint="right_ring_PIP_joint" ctrlrange="-0.13962634015954636 1.5882496193148399" />
+    <position name="right_ring_DIP_joint_actuator" joint="right_ring_DIP_joint" ctrlrange="-0.3141592653589793 1.5882496193148399" />
+    <position name="right_thumb_CMP_joint_actuator" joint="right_thumb_CMP_joint" ctrlrange="0 1.9198621771937625" />
+    <position name="right_thumb_CMR_joint_actuator" joint="right_thumb_CMR_joint" ctrlrange="0 1.8500490071139892" />
+    <position name="right_thumb_MCP_joint_actuator" joint="right_thumb_MCP_joint" ctrlrange="-0.06981317007977318 1.3264502315156905" />
+    <position name="right_thumb_PIP_joint_actuator" joint="right_thumb_PIP_joint" ctrlrange="-0.2617993877991494 1.5533430342749532" />
+    <position name="right_thumb_DIP_joint_actuator" joint="right_thumb_DIP_joint" ctrlrange="-0.15707963267948966 1.7453292519943295" />
+  </actuator>
+</mujoco>

@@ -34,7 +34,7 @@ https://github.com/user-attachments/assets/e3a2432a-129f-4b76-98c7-a4834b7240ba
 
 ## Features
 
-- **13 Robot Hands**: Shadow, Wuji, Allegro, Inspire, Ability, Leap, SVH, LinkerHand L21, Linker L20, ROHand, Unitree Dex5, Sharpa, and Gaia Hand20
+- **14 Robot Hands**: Shadow, Wuji, Allegro, Inspire, Ability, Leap, SVH, LinkerHand L21, Linker L20, ROHand, Unitree Dex5, Sharpa, Gaia Hand20, and BrainCo Revo3
 - **Three Optimizers**: `adaptive` (pinch-aware, default), `vector` (key-vector matching), and `dexpilot` (adaptive distance projection for grasping)
 - **High-Precision Pinch**: Adaptive optimization for accurate finger-to-thumb contact
 - **Real-time Performance**: Analytical gradients + NLopt SLSQP (~2ms per frame)
@@ -88,6 +88,7 @@ example/config/
 | **Unitree Dex5** | `unitree_dex5` | `unitree_dex5_hand` | Unitree Dex5 |
 | **Sharpa Hand** | `sharpa` | `sharpa_hand` | Sharpa Wave Hand, 5 fingers / 22 DOF |
 | **Gaia Hand20** | `gaia` | `gaia_hand20` | Gaia Hand20, 5 fingers |
+| **BrainCo Revo3** | `revo3` | `revo3_hand` | BrainCo Revo3, 5 fingers / 21 DOF (simulation; initial parameters, only pico4 adaptive `segment_scaling` calibrated) |
 
 > **Note on Noitom configs:** Only `shadow_hand`, `wuji_hand`, and `inspire_hand` have been roughly calibrated for Noitom input. If you need to fine-tune the mapping accuracy between your hand and the robot hand, run `debug_skeleton.py` to visualize four skeletons side-by-side: **Blue** = raw input, **Yellow** = uniformly scaled by `pinch_scaling`, **Green** = after segment scaling, **Red** = retargeted FK result. Compare the skeleton sizes and adjust the corresponding YAML config parameters (`scaling`, `segment_scaling`, `key_vectors[].scale`, etc.) accordingly.
 >

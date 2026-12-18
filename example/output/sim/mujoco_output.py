@@ -33,6 +33,14 @@ ROBOT_HAND_CONFIGS = {
         ],
         "qpos_servo_alpha": 0.2,
     },
+    "revo3_hand": {
+        "model_path": lambda side: str(
+            PROJECT_ROOT / "assets" / "revo3_hand" / f"revo3_{side}_mujoco.xml"
+        ),
+        # generate_mjcf.py emits joints/actuators in Pinocchio order, so the
+        # retarget qpos maps one-to-one onto the MJCF (no qpos_mapping).
+        "qpos_servo_alpha": 0.2,
+    },
     "allegro_hand": {
         "model_path": lambda _: str(PROJECT_ROOT / "assets" / "allegro_hand" / "scene_right.xml"),
         "qpos_mapping": [0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15, 4, 5, 6, 7],
