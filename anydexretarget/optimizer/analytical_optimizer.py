@@ -48,6 +48,16 @@ class AdaptiveOptimizerAnalytical(BaseOptimizer):
         self.w_thumb_full_hand = float(
             retarget_config.get('w_thumb_full_hand', self.w_full_hand)
         )
+        # An independent thumb tip target is continuously active even when
+        # pinch and the thumb's FullHandVec objective are disabled.
+        tracking = retarget_config.get('thumb_tracking', {})
+        self.w_thumb_tip = float(tracking.get('tip_weight', 0.0))
+        self.thumb_tip_scale = float(tracking.get('tip_scale', 1.0))
+        if not np.isfinite([self.w_thumb_tip, self.thumb_tip_scale]).all() or (
+            self.w_thumb_tip < 0.0 or self.thumb_tip_scale <= 0.0
+        ):
+            raise ValueError('retarget.thumb_tracking needs a nonnegative tip_weight and positive tip_scale')
+
         self.w_thumb_outward = float(retarget_config.get('w_thumb_outward', 0.0))
         self.thumb_outward_margin_cm = float(
             retarget_config.get('thumb_outward_margin_cm', 0.0)
@@ -254,6 +264,15 @@ class AdaptiveOptimizerAnalytical(BaseOptimizer):
         segment scaling.
         """
         nf = self.num_fingers
+        if (not self.enable_pinch_optimization and self.w_thumb_full_hand == 0.0
+                and self.w_thumb_tip > 0.0):
+            # These legacy thumb target rows carry zero weight. Do not let a
+            # missing CMC/MCP/IP leak NaNs through zero times the legacy loss.
+            mediapipe_keypoints = mediapipe_keypoints.copy()
+            mediapipe_keypoints[[self.MP_MCP_INDICES[0], self.MP_PIP_INDICES[0],
+                                 self.MP_DIP_INDICES[0], self.MP_TIP_INDICES[0]]] = (
+                mediapipe_keypoints[self.MP_ORIGIN_IDX]
+            )
         target_full_hand_vectors = self._compute_full_hand_vectors(
             mediapipe_keypoints, self.segment_scaling_full,
             self.lateral_scaling, self.lateral_axis,
@@ -276,6 +295,13 @@ class AdaptiveOptimizerAnalytical(BaseOptimizer):
 
         target_tip_dirs = self._compute_tip_dirs(mediapipe_keypoints)
         return target_tip_vectors, target_tip_dirs, target_full_hand_vectors
+
+    def _compute_thumb_tip_target(self, keypoints: np.ndarray) -> Optional[np.ndarray]:
+        """Build the wrist-to-tip vector in cm, with no thumb direction term."""
+        if self.w_thumb_tip == 0.0:
+            return None
+        target = self._compute_tip_vectors(keypoints, self.thumb_tip_scale)[0]
+        return target if np.isfinite(target).all() else None
 
     def solve(
         self,
@@ -307,7 +333,8 @@ class AdaptiveOptimizerAnalytical(BaseOptimizer):
             t_nlopt_start = time.perf_counter()
 
         objective_fn = self._get_objective_analytical(
-            target_tip_vectors, target_tip_dirs, target_full_hand_vectors, alphas, reg_qpos
+            target_tip_vectors, target_tip_dirs, target_full_hand_vectors, alphas, reg_qpos,
+            self._compute_thumb_tip_target(mediapipe_keypoints),
         )
         result = self._run_optimization(objective_fn, init_qpos)
 
@@ -332,7 +359,8 @@ class AdaptiveOptimizerAnalytical(BaseOptimizer):
             target_full_hand_vectors,
         ) = self._compute_adaptive_targets(mediapipe_keypoints, alphas)
         loss, _ = self._loss_and_grad_analytical(
-            qpos, target_tip_vectors, target_tip_dirs, target_full_hand_vectors, alphas, None
+            qpos, target_tip_vectors, target_tip_dirs, target_full_hand_vectors, alphas, None,
+            self._compute_thumb_tip_target(mediapipe_keypoints),
         )
         return float(loss)
 
@@ -346,6 +374,7 @@ class AdaptiveOptimizerAnalytical(BaseOptimizer):
         target_full_hand_vectors: np.ndarray,
         alphas: np.ndarray,
         last_qpos: Optional[np.ndarray],
+        thumb_tip_target: Optional[np.ndarray] = None,
     ) -> tuple[float, np.ndarray]:
         """Compute loss and gradient analytically."""
         qpos = np.asarray(qpos, dtype=np.float64)
@@ -472,6 +501,15 @@ class AdaptiveOptimizerAnalytical(BaseOptimizer):
         loss_per_finger = alphas * loss_tip_dir_vec + (1.0 - alphas) * loss_full
         total_loss = np.sum(loss_per_finger)
 
+        # Independent from pinch alpha and the four fingers' FullHandVec.
+        if thumb_tip_target is not None:
+            error = robot_tip_vec[0] - thumb_tip_target
+            distance = np.linalg.norm(error)
+            total_loss += self.w_thumb_tip * huber_loss_np(distance, self.huber_delta)
+            if distance > 1e-12:
+                grad = error @ (J_task[0] - J_origin[0]) / distance
+                total_grad += self.w_thumb_tip * huber_loss_grad_np(distance, self.huber_delta) * grad
+
         # === Contact Loss ===
         if self.enable_pinch_optimization and self.w_contact > 0.0 and nf > 1 and len(alphas) > 1:
             partner = int(np.argmax(alphas[1:]) + 1)
@@ -553,6 +591,7 @@ class AdaptiveOptimizerAnalytical(BaseOptimizer):
         target_full_hand_vectors: np.ndarray,
         alphas: np.ndarray,
         last_qpos: Optional[np.ndarray],
+        thumb_tip_target: Optional[np.ndarray] = None,
     ):
         """Create NLopt objective function with analytical gradient.
 
@@ -572,7 +611,8 @@ class AdaptiveOptimizerAnalytical(BaseOptimizer):
             full_qpos = self.expand_to_full_qpos(opt_vars)
 
             loss, full_grad = self._loss_and_grad_analytical(
-                full_qpos, target_tip_vectors, target_tip_dirs, target_full_hand_vectors, alphas, last_qpos
+                full_qpos, target_tip_vectors, target_tip_dirs, target_full_hand_vectors, alphas, last_qpos,
+                thumb_tip_target,
             )
             if grad_out.size > 0:
                 # Map gradient back to independent joints
