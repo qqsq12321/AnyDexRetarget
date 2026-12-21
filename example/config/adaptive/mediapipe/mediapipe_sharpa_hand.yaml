@@ -14,7 +14,22 @@ retarget:
   w_pos: 5.0
   w_dir: 1.0
   project_tip_dir: false
+  # Keep the original human finger trajectories.  In particular, do not
+  # replace thumb posture with a fingertip-contact objective during pinches.
+  enable_pinch_optimization: false
   w_full_hand: 1.0
+  w_thumb_full_hand: 3.0
+  # Prefer the requested inverse-kinematics branch without fixing the thumb
+  # in an abducted pose: once a joint is a little on the preferred side, this
+  # one-sided penalty switches off and the human motion can drive it further.
+  thumb_joint_signs:
+    enabled: true
+    weight: 8.0
+    margin_rad: 0.08
+    joints:
+      right_thumb_CMC_AA: -1  # J2
+      right_thumb_MCP_FE: 1   # J3
+      right_thumb_IP: 1      # J5
 
   pinch_scaling: 1.0
   alpha: 1.0

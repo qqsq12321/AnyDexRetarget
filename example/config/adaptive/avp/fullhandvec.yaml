@@ -1,0 +1,59 @@
+# fullhandvec: AVP Sharpa, five-finger FullHandVec at every frame.
+# Match AVP Adaptive + Thumb's calibration, smoothing and joint preferences.
+# Only the fingertip-dependent tracking blend and pinch contact are removed.
+
+optimizer:
+  type: "AdaptiveOptimizerAnalytical"
+
+robot:
+  type: "sharpa_hand"
+
+retarget:
+  # Huber loss thresholds
+  huber_delta: 2.0             # Position Huber threshold (cm)
+  huber_delta_dir: 0.5         # Direction Huber threshold
+
+  # Regularization
+  norm_delta: 0.04             # Velocity regularization weight
+
+  # FullHandVec is the sole Cartesian tracking objective for all five digits.
+  w_full_hand: 1.0
+  w_thumb_full_hand: 1.0
+  enable_pinch_optimization: false
+  w_contact: 0.0
+  segment_scaling:
+    thumb: [1.251, 1.259, 1.214]
+    index: [1.108, 1.148, 1.16]
+    middle: [1.101, 1.115, 1.128]
+    ring: [1.117, 1.141, 1.155]
+    pinky: [1.212, 1.29, 1.305]
+
+  # MediaPipe rotation adjustment (degrees)
+  mediapipe_rotation:
+    x: -7.0
+    y: 0.0
+    z: 0.0
+
+  # Choose a thumb IK branch softly: J2 tends negative, J3 tends positive.
+  # No directional bias on J4 or J5. J1 is shaped after the low-pass filter.
+  thumb_joint_signs:
+    enabled: true
+    weight: 8.0
+    margin_rad: 0.08
+    joints:
+      right_thumb_CMC_AA:
+        sign: -1
+        weight: 96.0
+      right_thumb_MCP_FE: 1
+  thumb_positive_curve:
+    right:
+      enabled: true
+      joint: right_thumb_CMC_FE
+      boost: 0.216
+      scale_rad: 0.5
+
+render:
+  camera:
+    azimuth: 135
+    elevation: -20
+    distance: 0.5
