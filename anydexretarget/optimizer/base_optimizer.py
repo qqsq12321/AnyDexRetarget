@@ -63,6 +63,11 @@ class BaseOptimizer(ABC):
         retarget_config = config.get('retarget', {})
         self.huber_delta = retarget_config.get('huber_delta', 2.0)
         self.norm_delta = retarget_config.get('norm_delta', 0.04)
+        # Translate scaled targets in optimizer coordinates, not raw landmarks.
+        self.target_offset = np.array(
+            retarget_config.get('target_offset', [0.0, 0.0, 0.0]),
+            dtype=np.float64, copy=True,
+        )
 
         # Extract robot config
         robot_config = config.get('robot', {})
@@ -131,6 +136,11 @@ class BaseOptimizer(ABC):
 
         # Link names - from config or robot defaults
         self.origin_link_name = robot_config.get('origin_link', robot_defaults['origin_link'])
+        # Virtual wrist reference in origin_link local coordinates (meters).
+        self.origin_offset = np.array(
+            robot_config.get('origin_offset', robot_defaults.get('origin_offset', [0.0, 0.0, 0.0])),
+            dtype=np.float64, copy=True,
+        )
         self.task_link_names = robot_config.get('tip_links', robot_defaults['tip_links'])
         self.link1_names = robot_config.get('link1_names', robot_defaults['link1_names'])
         self.link3_names = robot_config.get('link3_names', robot_defaults['link3_names'])
@@ -148,6 +158,8 @@ class BaseOptimizer(ABC):
             len(self.link4_names),
         )
         neutral_qpos = robot_config.get('neutral_qpos', robot_defaults.get('neutral_qpos'))
+        if isinstance(neutral_qpos, dict):
+            neutral_qpos = neutral_qpos.get(self.hand_side)
         self.neutral_qpos = None if neutral_qpos is None else np.asarray(neutral_qpos, dtype=np.float64)
 
         # Number of fingers (4 for Allegro/Leap, 5 for others)
@@ -218,6 +230,11 @@ class BaseOptimizer(ABC):
         # Store last solution for warm start
         self.last_qpos = None
 
+    def get_origin_position(self) -> np.ndarray:
+        """Return the virtual wrist in world coordinates after the latest FK."""
+        pose = self.robot.get_link_pose(self.robot.get_link_index(self.origin_link_name))
+        return pose[:3, 3] + pose[:3, :3] @ self.origin_offset
+
     def _compute_finger_root_vectors(self) -> np.ndarray:
         """Return origin->finger-root vectors at the neutral pose, in cm."""
         qpos = (
@@ -226,9 +243,7 @@ class BaseOptimizer(ABC):
             else np.zeros(self.robot.model.nq, dtype=np.float64)
         )
         self.robot.compute_forward_kinematics(qpos)
-        origin = self.robot.get_link_pose(
-            self.robot.get_link_index(self.origin_link_name)
-        )[:3, 3]
+        origin = self.get_origin_position()
         roots = np.zeros((self.num_fingers, 3), dtype=np.float64)
         for i in range(min(self.num_fingers, len(self.link1_names))):
             link_id = self.robot.get_link_index(self.link1_names[i])
@@ -270,7 +285,7 @@ class BaseOptimizer(ABC):
                 self.computed_link_offsets.append(np.asarray(offset, dtype=np.float64))
             return len(self.computed_link_indices) - 1
 
-        origin_idx = add_point(self.origin_link_name)
+        origin_idx = add_point(self.origin_link_name, self.origin_offset)
         self.origin_indices = [origin_idx for _ in range(self.num_fingers)]
         self.task_indices = [
             add_point(name, offset)

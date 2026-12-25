@@ -22,6 +22,8 @@ PRESETS = {
     "shadow_left":  PROJECT_ROOT / "assets/shadow_hand/scene_left.xml",
     "allegro":      PROJECT_ROOT / "assets/allegro_hand/scene_right.xml",
     "wuji":         PROJECT_ROOT / "assets/wuji_hand/right.xml",
+    "revo3_right":  PROJECT_ROOT / "assets/revo3_hand/revo3_right_mujoco.xml",
+    "revo3_left":   PROJECT_ROOT / "assets/revo3_hand/revo3_left_mujoco.xml",
 }
 
 parser = argparse.ArgumentParser()

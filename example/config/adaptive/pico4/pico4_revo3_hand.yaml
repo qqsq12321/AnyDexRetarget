@@ -22,6 +22,9 @@ retarget:
   # Regularization
   norm_delta: 0.04             # Velocity regularization weight
 
+  # Output low-pass filter: y = lp_alpha*x + (1-lp_alpha)*y_prev
+  lp_alpha: 0.4
+
   # TipDirVec parameters
   w_pos: 5.0                   # Tip position weight (wrist → tip vectors)
   w_dir: 1.0                   # Tip direction weight (link4 → tip vectors)
@@ -42,10 +45,10 @@ retarget:
   # Pinch distance thresholds (cm) for each finger
   # d < d1: TipDirVec mode (α=1), d > d2: FullHandVec mode (α=0)
   pinch_thresholds:
-    index: {d1: 2.0, d2: 4.0}
-    middle: {d1: 2.0, d2: 4.0}
-    ring: {d1: 2.0, d2: 4.0}
-    pinky: {d1: 2.0, d2: 4.0}
+    index: {d1: 1.0, d2: 3.0}
+    middle: {d1: 1.0, d2: 3.0}
+    ring: {d1: 1.0, d2: 3.0}
+    pinky: {d1: 1.0, d2: 3.0}
 
   # MediaPipe rotation adjustment (degrees)
   mediapipe_rotation:
