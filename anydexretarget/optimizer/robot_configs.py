@@ -256,4 +256,50 @@ ROBOT_CONFIGS = {
         'num_fingers': 5,
         'neutral_qpos': [0.0] * 22,
     },
+    # BrainCo Revo3 Hand (5 fingers, 21 DOF: thumb 5, index/middle/ring/little 4 each)
+    # The URDF thumb joints are shifted against anatomy: thumb_MCP is the CMC
+    # flexion, thumb_PIP the anatomical MCP and thumb_DIP the IP joint.
+    'revo3_hand': {
+        'origin_link': 'right_hand_base_link',
+        'tip_links': [
+            'right_thumb_retarget_tip',
+            'right_index_retarget_tip',
+            'right_middle_retarget_tip',
+            'right_ring_retarget_tip',
+            'right_little_retarget_tip',
+        ],
+        'link1_names': [
+            'right_thumb_CMP_link',
+            'right_index_MPR_link',
+            'right_middle_MPR_link',
+            'right_ring_MPR_link',
+            'right_little_MPR_link',
+        ],
+        'link3_names': [
+            'right_thumb_PIP_link',
+            'right_index_PIP_link',
+            'right_middle_PIP_link',
+            'right_ring_PIP_link',
+            'right_little_PIP_link',
+        ],
+        'link4_names': [
+            'right_thumb_DIP_link',
+            'right_index_DIP_link',
+            'right_middle_DIP_link',
+            'right_ring_DIP_link',
+            'right_little_DIP_link',
+        ],
+        'urdf_subdir': 'assets/revo3_hand',
+        'urdf_file': {
+            'right': 'revo3_right.urdf',
+            'left': 'revo3_left.urdf',
+        },
+        'mjcf_subdir': 'assets/revo3_hand',
+        'mjcf_file': {
+            'right': 'revo3_right_mujoco.xml',
+            'left': 'revo3_left_mujoco.xml',
+        },
+        'num_fingers': 5,
+        'neutral_qpos': [0.0] * 21,
+    },
 }

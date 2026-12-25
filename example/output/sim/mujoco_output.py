@@ -92,6 +92,11 @@ ROBOT_HAND_CONFIGS = {
         "model_path": lambda side: str(PROJECT_ROOT / "assets" / "sharpa_hand" / f"{side}_sharpa_wave.xml"),
         "qpos_mapping": [17, 18, 19, 20, 21, 0, 1, 2, 3, 4, 5, 6, 7, 13, 14, 15, 16, 8, 9, 10, 11, 12],
     },
+    "revo3_hand": {
+        "model_path": lambda side: str(PROJECT_ROOT / "assets" / "revo3_hand" / f"revo3_{side}_mujoco.xml"),
+        # The MJCF joints and actuators are generated in Pinocchio qpos order,
+        # so the retarget output maps one-to-one with no remapping.
+    },
 }
 
 

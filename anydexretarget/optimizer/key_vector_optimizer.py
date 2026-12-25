@@ -109,7 +109,7 @@ class KeyVectorOptimizer(BaseOptimizer):
                 return f"{name[:-1]}L" if name.endswith('R') else name
             origin_names = [_replace(n) for n in origin_names_raw]
             task_names   = [_replace(n) for n in task_names_raw]
-        elif robot_type in ('linker_l20', 'sharpa_hand', 'gaia_hand20') and self.hand_side == 'left':
+        elif robot_type in ('linker_l20', 'sharpa_hand', 'gaia_hand20', 'revo3_hand') and self.hand_side == 'left':
             def _replace(name):
                 return name.replace('right_', 'left_')
             origin_names = [_replace(n) for n in origin_names_raw]
@@ -203,7 +203,7 @@ class KeyVectorOptimizer(BaseOptimizer):
         self._has_contact = bool(contact_config) and self.w_contact > 0.0
         if self._has_contact:
             thumb_link = contact_config['thumb_tip_link']
-            if robot_type in ('linker_l20', 'sharpa_hand', 'gaia_hand20', 'inspire_hand') and self.hand_side == 'left':
+            if robot_type in ('linker_l20', 'sharpa_hand', 'gaia_hand20', 'inspire_hand', 'revo3_hand') and self.hand_side == 'left':
                 thumb_link = thumb_link.replace('right_', 'left_')
             elif robot_type == 'shadow_hand' and self.hand_side == 'left':
                 thumb_link = thumb_link.replace('rh_', 'lh_')
@@ -223,7 +223,7 @@ class KeyVectorOptimizer(BaseOptimizer):
                     "{tip_link, tip_kp, d1, d2} entry"
                 )
             finger_links = [f['tip_link'] for f in finger_cfgs]
-            if robot_type in ('linker_l20', 'sharpa_hand', 'gaia_hand20', 'inspire_hand') and self.hand_side == 'left':
+            if robot_type in ('linker_l20', 'sharpa_hand', 'gaia_hand20', 'inspire_hand', 'revo3_hand') and self.hand_side == 'left':
                 finger_links = [n.replace('right_', 'left_') for n in finger_links]
             elif robot_type == 'shadow_hand' and self.hand_side == 'left':
                 finger_links = [n.replace('rh_', 'lh_') for n in finger_links]

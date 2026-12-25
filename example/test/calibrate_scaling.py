@@ -55,7 +55,7 @@ ROBOT_NAME_MAP = {
     "leap": "leap_hand", "inspire": "inspire_hand", "ability": "ability_hand",
     "svh": "svh_hand", "rohand": "rohand", "linkerhand_l21": "linkerhand_l21",
     "linker_l6": "linker_l6", "linker_l20": "linker_l20", "unitree_dex5": "unitree_dex5_hand", "sharpa": "sharpa_hand",
-    "gaia": "gaia_hand20",
+    "gaia": "gaia_hand20", "revo3": "revo3_hand",
 }
 
 # Live sources only: calibration captures a held pose, not a recording.

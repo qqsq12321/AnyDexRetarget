@@ -1,0 +1,38 @@
+# BrainCo Revo3 Hand - KeyVectorOptimizer (MediaPipe video/camera input)
+# scaling_factor calibrated on example/data/right.mp4 (wrist->tip and wrist->PIP key vectors).
+# Joint order: thumb, index, middle, ring, pinky; vectors are wrist->tip and wrist->PIP.
+
+optimizer:
+  type: "KeyVectorOptimizer"
+
+robot:
+  type: "revo3_hand"
+
+retarget:
+  huber_delta: 2.0
+  norm_delta: 0.04
+  lp_alpha: 0.4
+
+  scaling_factor: 1.342
+  key_vectors:
+  - {origin: right_hand_base_link, task: right_thumb_retarget_tip, origin_kp: 0, task_kp: 4}
+  - {origin: right_hand_base_link, task: right_index_retarget_tip, origin_kp: 0, task_kp: 8}
+  - {origin: right_hand_base_link, task: right_middle_retarget_tip, origin_kp: 0, task_kp: 12}
+  - {origin: right_hand_base_link, task: right_ring_retarget_tip, origin_kp: 0, task_kp: 16}
+  - {origin: right_hand_base_link, task: right_little_retarget_tip, origin_kp: 0, task_kp: 20}
+  - {origin: right_hand_base_link, task: right_thumb_PIP_link, origin_kp: 0, task_kp: 2}
+  - {origin: right_hand_base_link, task: right_index_PIP_link, origin_kp: 0, task_kp: 6}
+  - {origin: right_hand_base_link, task: right_middle_PIP_link, origin_kp: 0, task_kp: 10}
+  - {origin: right_hand_base_link, task: right_ring_PIP_link, origin_kp: 0, task_kp: 14}
+  - {origin: right_hand_base_link, task: right_little_PIP_link, origin_kp: 0, task_kp: 18}
+
+  mediapipe_rotation:
+    x: -5.2
+    y: -6.7
+    z: -10.6
+
+render:
+  camera:
+    azimuth: 135
+    elevation: -20
+    distance: 0.5

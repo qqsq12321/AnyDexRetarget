@@ -1,0 +1,989 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="revo3_single">
+  <link name="world" />
+  <joint name="left_hand_base_joint" type="fixed">
+    <parent link="world" />
+    <child link="left_hand_base_link" />
+    <origin rpy="0 0 0" xyz="0 0 0" />
+  </joint>
+  <material name="left_revo3_white_pc">
+    <color rgba="0.94 0.95 0.97 1" />
+  </material>
+  <material name="left_revo3_aluminum">
+    <color rgba="0.72 0.74 0.78 1" />
+  </material>
+  <material name="left_revo3_polished_aluminum">
+    <color rgba="0.86 0.88 0.92 1" />
+  </material>
+  <material name="left_revo3_silicone_2162u_approx">
+    <color rgba="0.60 0.61 0.67 1" />
+  </material>
+  <material name="left_revo3_led_cyan">
+    <color rgba="0.04 0.80 1.0 1" />
+  </material>
+  <material name="left_revo3_finger_taxel_muted">
+    <color rgba="0.32 0.40 0.44 1" />
+  </material>
+  <link name="left_hand_base_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.00143242 0.00300504 0.03174006" />
+      <mass value="0.462" />
+      <inertia ixx="0.00068956" ixy="2.06e-06" ixz="1.674e-05" iyy="0.00052166" iyz="-1.226e-05" izz="0.00038263" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_hand_base_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <link name="left_middle_MPR_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.00069304700318718 -0.0005683416302923 0.008156938659092" />
+      <mass value="0.013" />
+      <inertia ixx="1.01e-06" ixy="0" ixz="7e-08" iyy="1.02e-06" iyz="0" izz="1.14e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_middle_MPR_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_middle_MPR_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="-0.00794102299681282 -0.0125316383697077 0.107927151340908" />
+    <parent link="left_hand_base_link" />
+    <child link="left_middle_MPR_link" />
+    <axis xyz="0.999807814707845 0.019186925647608 -0.00402436744312752" />
+    <limit effort="0" lower="-0.3490658503988659" upper="0.4363323129985824" velocity="0" />
+  </joint>
+  <link name="left_middle_MCP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00095254361601051 -0.000463450161563415 0.0235220393059525" />
+      <mass value="0.0658" />
+      <inertia ixx="1.605e-05" ixy="1e-08" ixz="-4.3e-07" iyy="1.574e-05" iyz="2.1e-07" izz="4.93e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_middle_MCP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_middle_MCP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.00187499938080231 -0.000291231468728885 0.0159999493531395" />
+    <parent link="left_middle_MPR_link" />
+    <child link="left_middle_MCP_link" />
+    <axis xyz="-0.0191008584448429 0.999608742349558 0.0204332920745991" />
+    <limit effort="0" lower="-0.08726646259971647" upper="1.5707963267948966" velocity="0" />
+  </joint>
+  <link name="left_middle_PIP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00254217311458799 -0.000315568620252455 0.0177761307995258" />
+      <mass value="0.0332" />
+      <inertia ixx="3.1e-06" ixy="1e-08" ixz="-1e-07" iyy="2.62e-06" iyz="0" izz="2.36e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_middle_PIP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_middle_PIP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.000264150501422523 -0.00095565154131096 0.0469979185064267" />
+    <parent link="left_middle_MCP_link" />
+    <child link="left_middle_PIP_link" />
+    <axis xyz="-0.0191008584448413 0.999608742349558 0.0204332920745958" />
+    <limit effort="0" lower="-0.13962634015954636" upper="1.5882496193148399" velocity="0" />
+  </joint>
+  <link name="left_middle_DIP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00180519864244628 -0.000280604695299522 0.0155984574286491" />
+      <mass value="0.011" />
+      <inertia ixx="5.95061118577545e-07" ixy="-2.74499061054545e-09" ixz="1.00403375621818e-08" iyy="6.26795190360727e-07" iyz="1.91205801236363e-09" izz="4.72943845799364e-07" />
+    </inertial>
+    <visual name="left_middle_DIP_link__revo3_silicone_2162u_approx">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_middle_DIP_link__revo3_silicone_2162u_approx.stl" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+    <visual name="left_middle_DIP_link__revo3_polished_aluminum">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_middle_DIP_link__revo3_polished_aluminum.stl" />
+      </geometry>
+      <material name="left_revo3_polished_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_middle_DIP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.000167169017596249 -0.000600164834043841 0.0295166870072403" />
+    <parent link="left_middle_PIP_link" />
+    <child link="left_middle_DIP_link" />
+    <axis xyz="-0.0191008584448469 0.999608742349558 0.0204332920745917" />
+    <limit effort="0" lower="-0.3141592653589793" upper="1.5882496193148399" velocity="0" />
+  </joint>
+  <link name="left_middle_DIP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_middle_DIP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_middle_DIP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="-0.000167169017596249 0.000600164834043841 -0.0295166870072403" />
+    <parent link="left_middle_DIP_link" />
+    <child link="left_middle_DIP_rubber_link" />
+  </joint>
+  <link name="left_middle_PIP_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_middle_PIP_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_middle_PIP_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_middle_PIP_link" />
+    <child link="left_middle_PIP_touch_link" />
+  </joint>
+  <link name="left_middle_PIP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_middle_PIP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_middle_PIP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_middle_PIP_link" />
+    <child link="left_middle_PIP_rubber_link" />
+  </joint>
+  <link name="left_middle_MCP_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_middle_MCP_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_middle_MCP_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_middle_MCP_link" />
+    <child link="left_middle_MCP_touch_link" />
+  </joint>
+  <link name="left_middle_MCP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_middle_MCP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_middle_MCP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_middle_MCP_link" />
+    <child link="left_middle_MCP_rubber_link" />
+  </joint>
+  <link name="left_thumb_CMP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="2.16329908803983e-06 0.000303181927606498 0.0010430763453628" />
+      <mass value="0.026" />
+      <inertia ixx="2.03e-06" ixy="0" ixz="0" iyy="2.29e-06" iyz="0" izz="2.22e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_CMP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_thumb_CMP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.00199783670091196 -0.0195358719276065 0.0520279736546372" />
+    <parent link="left_hand_base_link" />
+    <child link="left_thumb_CMP_link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="0" upper="1.9198621771937625" velocity="0" />
+  </joint>
+  <link name="left_thumb_CMR_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.00128415629306084 -0.0060156407181731 -4.05556997605012e-06" />
+      <mass value="0.012" />
+      <inertia ixx="9.29999771710957e-07" ixy="-1.99999936586367e-08" ixz="2.86677524967629e-10" iyy="9.5e-07" iyz="-1.59265342146653e-11" izz="5.70000228289043e-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_CMR_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_thumb_CMR_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0 -0.0094641273542204 -3.19424156356996E-05" />
+    <parent link="left_thumb_CMP_link" />
+    <child link="left_thumb_CMR_link" />
+    <axis xyz="0 -0.999999985457346 0.000170544153169872" />
+    <limit effort="0" lower="0" upper="1.8500490071139892" velocity="0" />
+  </joint>
+  <link name="left_thumb_MCP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.00233556591800921 -0.0225090785571215 -1.75028398080197e-05" />
+      <mass value="0.067" />
+      <inertia ixx="1.42200002409718e-05" ixy="-7.99983819811253e-07" ixz="-3.02604054132499e-10" iyy="6.6e-06" iyz="-2.06370550272233e-08" izz="1.45999997590282e-05" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_MCP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_thumb_MCP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0 -0.0119999521610516 0" />
+    <parent link="left_thumb_CMR_link" />
+    <child link="left_thumb_MCP_link" />
+    <axis xyz="-0.142628833818122 0.000168800639916136 0.989776230907788" />
+    <limit effort="0" lower="-0.06981317007977318" upper="1.3264502315156905" velocity="0" />
+  </joint>
+  <link name="left_thumb_PIP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.00100809586583825 -0.0191325988665076 -9.23857636907672e-05" />
+      <mass value="0.035" />
+      <inertia ixx="4.06999951805647e-06" ixy="3.0023880289277e-08" ixz="6.05208108264995e-10" iyy="2.69e-06" iyz="-2.9976100686633e-08" izz="3.31000048194354e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_PIP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_thumb_PIP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0 -0.0426092196906139 0" />
+    <parent link="left_thumb_MCP_link" />
+    <child link="left_thumb_PIP_link" />
+    <axis xyz="-0.142628833818122 0.000168800639916073 0.989776230907788" />
+    <limit effort="0" lower="-0.2617993877991494" upper="1.5533430342749532" velocity="0" />
+  </joint>
+  <link name="left_thumb_DIP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.00296474682348623 -0.014835350247522 -0.000223840534941878" />
+      <mass value="0.011" />
+      <inertia ixx="1.57714408406842e-06" ixy="1.86206200481739e-07" ixz="-1.61976706686575e-09" iyy="1.07085115079727e-06" iyz="1.93808641172937e-08" izz="1.62694504202776e-06" />
+    </inertial>
+    <visual name="left_thumb_DIP_link__revo3_silicone_2162u_approx">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_DIP_link__revo3_silicone_2162u_approx.stl" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+    <visual name="left_thumb_DIP_link__revo3_polished_aluminum">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_DIP_link__revo3_polished_aluminum.stl" />
+      </geometry>
+      <material name="left_revo3_polished_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_thumb_DIP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.000494631282394927 -0.0320003149826219 7.5667780971081E-05" />
+    <parent link="left_thumb_PIP_link" />
+    <child link="left_thumb_DIP_link" />
+    <axis xyz="-0.142628833818122 0.000168800639915566 0.989776230907788" />
+    <limit effort="0" lower="-0.15707963267948966" upper="1.7453292519943295" velocity="0" />
+  </joint>
+  <link name="left_thumb_DIP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_DIP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_thumb_DIP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_thumb_DIP_link" />
+    <child link="left_thumb_DIP_rubber_link" />
+  </joint>
+  <link name="left_thumb_PIP_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_PIP_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_thumb_PIP_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_thumb_PIP_link" />
+    <child link="left_thumb_PIP_touch_link" />
+  </joint>
+  <link name="left_thumb_PIP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_PIP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_thumb_PIP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_thumb_PIP_link" />
+    <child link="left_thumb_PIP_rubber_link" />
+  </joint>
+  <link name="left_thumb_MCP_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_MCP_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_thumb_MCP_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_thumb_MCP_link" />
+    <child link="left_thumb_MCP_touch_link" />
+  </joint>
+  <link name="left_thumb_MCP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_thumb_MCP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_thumb_MCP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_thumb_MCP_link" />
+    <child link="left_thumb_MCP_rubber_link" />
+  </joint>
+  <link name="left_index_MPR_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.00071603001233764 -0.000929936755381998 0.00813548184659271" />
+      <mass value="0.013" />
+      <inertia ixx="1.01e-06" ixy="0" ixz="7e-08" iyy="1.02e-06" iyz="0" izz="1.14e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_index_MPR_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_index_MPR_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="-0.00729368998766236 -0.036976393244618 0.0978111781534073" />
+    <parent link="left_hand_base_link" />
+    <child link="left_index_MPR_link" />
+    <axis xyz="0.99835714347749 0.0572975918787191 0" />
+    <limit effort="0" lower="-0.17453292519943295" upper="0.5235987755982988" velocity="0" />
+  </joint>
+  <link name="left_index_MCP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00103075494362832 -0.00138437375108857 0.0234830846547815" />
+      <mass value="0.0658" />
+      <inertia ixx="1.605e-05" ixy="5e-08" ixz="-4.6e-07" iyy="1.571e-05" iyz="6.4e-07" izz="4.97e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_index_MCP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_index_MCP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.00185797304403404 -0.000875573004293424 0.0159806171918112" />
+    <parent link="left_index_MPR_link" />
+    <child link="left_index_MCP_link" />
+    <axis xyz="-0.0571896789948211 0.996482943134821 0.0612460991234106" />
+    <limit effort="0" lower="-0.08726646259971647" upper="1.5707963267948966" velocity="0" />
+  </joint>
+  <link name="left_index_PIP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0027887703894048 -0.000930845049017148 0.0177465923761013" />
+      <mass value="0.0332" />
+      <inertia ixx="3.09e-06" ixy="3e-08" ixz="-1e-07" iyy="2.62e-06" iyz="1e-08" izz="2.36e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_index_PIP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_index_PIP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.000221764554223515 -0.00287108870207142 0.0469200922786802" />
+    <parent link="left_index_MCP_link" />
+    <child link="left_index_PIP_link" />
+    <axis xyz="-0.0571896789948195 0.996482943134821 0.0612460991234103" />
+    <limit effort="0" lower="-0.13962634015954636" upper="1.5882496193148399" velocity="0" />
+  </joint>
+  <link name="left_index_DIP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00234140341681414 -0.000855644874272921 0.0154493695277692" />
+      <mass value="0.011" />
+      <inertia ixx="5.94123605446044e-07" ixy="-4.0696894448e-09" ixz="8.43434809919992e-09" iyy="6.23320647110489e-07" iyz="2.83878643697777e-09" izz="4.70674098945156e-07" />
+    </inertial>
+    <visual name="left_index_DIP_link__revo3_silicone_2162u_approx">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_index_DIP_link__revo3_silicone_2162u_approx.stl" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+    <visual name="left_index_DIP_link__revo3_polished_aluminum">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_index_DIP_link__revo3_polished_aluminum.stl" />
+      </geometry>
+      <material name="left_revo3_polished_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_index_DIP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.000140546972590664 -0.00180309239696645 0.0294678139594432" />
+    <parent link="left_index_PIP_link" />
+    <child link="left_index_DIP_link" />
+    <axis xyz="-0.057189678994825 0.996482943134821 0.061246099123401" />
+    <limit effort="0" lower="-0.3141592653589793" upper="1.5882496193148399" velocity="0" />
+  </joint>
+  <link name="left_index_DIP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_index_DIP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_index_DIP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_index_DIP_link" />
+    <child link="left_index_DIP_rubber_link" />
+  </joint>
+  <link name="left_index_PIP_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_index_PIP_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_index_PIP_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_index_PIP_link" />
+    <child link="left_index_PIP_touch_link" />
+  </joint>
+  <link name="left_index_PIP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_index_PIP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_index_PIP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_index_PIP_link" />
+    <child link="left_index_PIP_rubber_link" />
+  </joint>
+  <link name="left_index_MCP_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_index_MCP_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_index_MCP_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_index_MCP_link" />
+    <child link="left_index_MCP_touch_link" />
+  </joint>
+  <link name="left_index_MCP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_index_MCP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_index_MCP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_index_MCP_link" />
+    <child link="left_index_MCP_rubber_link" />
+  </joint>
+  <link name="left_ring_MPR_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.000734737341222711 -0.000207035053863401 0.008173786612671" />
+      <mass value="0.013" />
+      <inertia ixx="1.01e-06" ixy="0" ixz="7e-08" iyy="1.02e-06" iyz="0" izz="1.14e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_ring_MPR_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_ring_MPR_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="-0.00808842265877729 0.0124508350538634 0.103836133387329" />
+    <parent link="left_hand_base_link" />
+    <child link="left_ring_MPR_link" />
+    <axis xyz="0.999813819455818 -0.0191527157615282 -0.00234518743967805" />
+    <limit effort="0" lower="-0.4363323129985824" upper="0.3490658503988659" velocity="0" />
+  </joint>
+  <link name="left_ring_MCP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.000952527934724249 0.000461696216749999 0.0235199212682061" />
+      <mass value="0.0658" />
+      <inertia ixx="1.605e-05" ixy="1e-08" ixz="-4.3e-07" iyy="1.574e-05" iyz="2.1e-07" izz="4.93e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_ring_MCP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_ring_MCP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.00184812472405304 0.000291808729386601 0.0160030653444649" />
+    <parent link="left_ring_MPR_link" />
+    <child link="left_ring_MCP_link" />
+    <axis xyz="0.0191008584234173 0.999608742351176 -0.0204332920154781" />
+    <limit effort="0" lower="-0.08726646259971647" upper="1.5707963267948966" velocity="0" />
+  </joint>
+  <link name="left_ring_PIP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00262109457222195 0.000312411119183715 0.017773686190877" />
+      <mass value="0.0332" />
+      <inertia ixx="3.1e-06" ixy="1e-08" ixz="-1e-07" iyy="2.62e-06" iyz="0" izz="2.36e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_ring_PIP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_ring_PIP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.000185213362502299 0.000957165097566284 0.0469982650773291" />
+    <parent link="left_ring_MCP_link" />
+    <child link="left_ring_PIP_link" />
+    <axis xyz="0.0191008584234188 0.999608742351175 -0.0204332920154819" />
+    <limit effort="0" lower="-0.13962634015954636" upper="1.5882496193148399" velocity="0" />
+  </joint>
+  <link name="left_ring_DIP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00193370413291422 0.000294401755245758 0.0155957657750394" />
+      <mass value="0.011" />
+      <inertia ixx="5.94978020293273e-07" ixy="1.26076786781819e-09" ixz="1.00399825390908e-08" iyy="6.26794529358273e-07" iyz="-8.78201564090911e-10" izz="4.72860762010636e-07" />
+    </inertial>
+    <visual name="left_ring_DIP_link__revo3_silicone_2162u_approx">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_ring_DIP_link__revo3_silicone_2162u_approx.stl" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+    <visual name="left_ring_DIP_link__revo3_polished_aluminum">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_ring_DIP_link__revo3_polished_aluminum.stl" />
+      </geometry>
+      <material name="left_revo3_polished_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_ring_DIP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.00011759316658046 0.00060111663666523 0.0295169067794739" />
+    <parent link="left_ring_PIP_link" />
+    <child link="left_ring_DIP_link" />
+    <axis xyz="0.0191008584234135 0.999608742351175 -0.0204332920154918" />
+    <limit effort="0" lower="-0.3141592653589793" upper="1.5882496193148399" velocity="0" />
+  </joint>
+  <link name="left_ring_DIP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_ring_DIP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_ring_DIP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_ring_DIP_link" />
+    <child link="left_ring_DIP_rubber_link" />
+  </joint>
+  <link name="left_ring_PIP_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_ring_PIP_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_ring_PIP_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_ring_PIP_link" />
+    <child link="left_ring_PIP_touch_link" />
+  </joint>
+  <link name="left_ring_PIP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_ring_PIP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_ring_PIP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_ring_PIP_link" />
+    <child link="left_ring_PIP_rubber_link" />
+  </joint>
+  <link name="left_ring_MCP_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_ring_MCP_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_ring_MCP_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_ring_MCP_link" />
+    <child link="left_ring_MCP_touch_link" />
+  </joint>
+  <link name="left_ring_MCP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_ring_MCP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_ring_MCP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_ring_MCP_link" />
+    <child link="left_ring_MCP_rubber_link" />
+  </joint>
+  <link name="left_little_MPR_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.00080857465758031 0.000160681007000896 0.0081883083007066" />
+      <mass value="0.013" />
+      <inertia ixx="4.2e-07" ixy="0" ixz="0" iyy="4.2e-07" iyz="0" izz="4.2e-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_little_MPR_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_little_MPR_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="-0.00702324534241969 0.0365118989929991 0.0905157916992934" />
+    <parent link="left_hand_base_link" />
+    <child link="left_little_MPR_link" />
+    <axis xyz="0.998363207212642 -0.0571125018185487 0.00301141496872135" />
+    <limit effort="0" lower="-0.5235987755982988" upper="0.17453292519943295" velocity="0" />
+  </joint>
+  <link name="left_little_MCP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00103081685679207 0.00138377539702107 0.0234830889934214" />
+      <mass value="0.0658" />
+      <inertia ixx="1.605e-05" ixy="1e-08" ixz="-4.3e-07" iyy="1.574e-05" iyz="2.1e-07" izz="4.93e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_little_MCP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_little_MCP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.00180966648562762 0.000878675609979826 0.0159859893072852" />
+    <parent link="left_little_MPR_link" />
+    <child link="left_little_MCP_link" />
+    <axis xyz="0.0571896789757587 0.996482943139 -0.0612460990732217" />
+    <limit effort="0" lower="-0.08726646259971647" upper="1.5707963267948966" velocity="0" />
+  </joint>
+  <link name="left_little_PIP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00293070519122728 0.000922229475309861 0.0177466393013321" />
+      <mass value="0.0332" />
+      <inertia ixx="3.1e-06" ixy="1e-08" ixz="-1e-07" iyy="2.62e-06" iyz="0" izz="2.36e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_little_PIP_link.STL" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_little_PIP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="7.99016655647876E-05 0.00287922592171121 0.0469200496920893" />
+    <parent link="left_little_MCP_link" />
+    <child link="left_little_PIP_link" />
+    <axis xyz="0.0571896789757601 0.996482943138999 -0.0612460990732252" />
+    <limit effort="0" lower="-0.13962634015954636" upper="1.5882496193148399" velocity="0" />
+  </joint>
+  <link name="left_little_DIP_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00239393679952957 0.000918788781556669 0.0155739237786977" />
+      <mass value="0.011" />
+      <inertia ixx="5.94688074308727e-07" ixy="-1.60003558909089e-09" ixz="9.53409363636355e-09" iyy="6.25664549309091e-07" iyz="1.11608918181817e-09" izz="4.72048578163273e-07" />
+    </inertial>
+    <visual name="left_little_DIP_link__revo3_silicone_2162u_approx">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_little_DIP_link__revo3_silicone_2162u_approx.stl" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+    <visual name="left_little_DIP_link__revo3_polished_aluminum">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_little_DIP_link__revo3_polished_aluminum.stl" />
+      </geometry>
+      <material name="left_revo3_polished_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_little_DIP_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="5.14511189704386E-05 0.00180820433011683 0.0294677909771798" />
+    <parent link="left_little_PIP_link" />
+    <child link="left_little_DIP_link" />
+    <axis xyz="0.0571896789757549 0.996482943138999 -0.0612460990732302" />
+    <limit effort="0" lower="-0.3141592653589793" upper="1.5882496193148399" velocity="0" />
+  </joint>
+  <link name="left_little_DIP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_little_DIP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_little_DIP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_little_DIP_link" />
+    <child link="left_little_DIP_rubber_link" />
+  </joint>
+  <link name="left_little_PIP_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_little_PIP_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_little_PIP_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_little_PIP_link" />
+    <child link="left_little_PIP_touch_link" />
+  </joint>
+  <link name="left_little_PIP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_little_PIP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_little_PIP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_little_PIP_link" />
+    <child link="left_little_PIP_rubber_link" />
+  </joint>
+  <link name="left_little_MCP_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_little_MCP_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_little_MCP_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_little_MCP_link" />
+    <child link="left_little_MCP_touch_link" />
+  </joint>
+  <link name="left_little_MCP_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_little_MCP_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_little_MCP_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_little_MCP_link" />
+    <child link="left_little_MCP_rubber_link" />
+  </joint>
+  <link name="left_palm_touch_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_palm_touch_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_palm_touch_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_hand_base_link" />
+    <child link="left_palm_touch_link" />
+  </joint>
+  <link name="left_palm_rubber_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_palm_rubber_link.STL" />
+      </geometry>
+      <material name="left_revo3_silicone_2162u_approx" />
+    </visual>
+  </link>
+  <joint name="left_palm_rubber_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_hand_base_link" />
+    <child link="left_palm_rubber_link" />
+  </joint>
+  <link name="left_palm_link">
+    <visual name="left_palm_link__revo3_white_pc">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_palm_link__revo3_white_pc.stl" />
+      </geometry>
+      <material name="left_revo3_white_pc" />
+    </visual>
+    <visual name="left_palm_link__revo3_aluminum">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/left/left_palm_link__revo3_aluminum.stl" />
+      </geometry>
+      <material name="left_revo3_aluminum" />
+    </visual>
+  </link>
+  <joint name="left_palm_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_hand_base_link" />
+    <child link="left_palm_link" />
+  </joint>
+  <link name="left_palm_led_link">
+    </link>
+  <joint name="left_palm_led_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="left_palm_link" />
+    <child link="left_palm_led_link" />
+  </joint>
+  <link name="left_palm" />
+  <joint name="left_palm_center" type="fixed">
+    <parent link="left_hand_base_link" />
+    <child link="left_palm" />
+    <origin rpy="0 0 0" xyz="0.0155 0 0.055" />
+  </joint>
+  <link name="left_thumb_tip_Link" />
+  <joint name="left_thumb_tip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 -0.01 0.0098" />
+    <parent link="left_thumb_DIP_link" />
+    <child link="left_thumb_tip_Link" />
+  </joint>
+  <link name="left_index_tip_Link" />
+  <joint name="left_index_tip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.0084 -0.0005 0.01" />
+    <parent link="left_index_DIP_link" />
+    <child link="left_index_tip_Link" />
+  </joint>
+  <link name="left_middle_tip_Link" />
+  <joint name="left_middle_tip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.0084 -0.0 0.01" />
+    <parent link="left_middle_DIP_link" />
+    <child link="left_middle_tip_Link" />
+  </joint>
+  <link name="left_ring_tip_Link" />
+  <joint name="left_ring_tip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.0084 0.000185 0.01" />
+    <parent link="left_ring_DIP_link" />
+    <child link="left_ring_tip_Link" />
+  </joint>
+  <link name="left_little_tip_Link" />
+  <joint name="left_little_tip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.0084 0.0012185 0.01" />
+    <parent link="left_little_DIP_link" />
+    <child link="left_little_tip_Link" />
+  </joint>
+  <link name="left_thumb_retarget_tip" />
+  <joint name="left_thumb_retarget_tip_joint" type="fixed">
+    <origin xyz="-0.0019 -0.0312 0" rpy="0 0 0" />
+    <parent link="left_thumb_DIP_link" />
+    <child link="left_thumb_retarget_tip" />
+  </joint>
+  <link name="left_index_retarget_tip" />
+  <joint name="left_index_retarget_tip_joint" type="fixed">
+    <origin xyz="-0.0011 -0.0017 0.0272" rpy="0 0 0" />
+    <parent link="left_index_DIP_link" />
+    <child link="left_index_retarget_tip" />
+  </joint>
+  <link name="left_middle_retarget_tip" />
+  <joint name="left_middle_retarget_tip_joint" type="fixed">
+    <origin xyz="-0.0011 -0.0006 0.0272" rpy="0 0 0" />
+    <parent link="left_middle_DIP_link" />
+    <child link="left_middle_retarget_tip" />
+  </joint>
+  <link name="left_ring_retarget_tip" />
+  <joint name="left_ring_retarget_tip_joint" type="fixed">
+    <origin xyz="-0.0011 0.0003 0.0272" rpy="0 0 0" />
+    <parent link="left_ring_DIP_link" />
+    <child link="left_ring_retarget_tip" />
+  </joint>
+  <link name="left_little_retarget_tip" />
+  <joint name="left_little_retarget_tip_joint" type="fixed">
+    <origin xyz="-0.0011 0.0014 0.0272" rpy="0 0 0" />
+    <parent link="left_little_DIP_link" />
+    <child link="left_little_retarget_tip" />
+  </joint>
+</robot>

@@ -1,0 +1,35 @@
+# BrainCo Revo3 Hand - DexPilot (Pico 4 input)
+# Initialised from the mediapipe calibration; tune per input source.
+optimizer:
+  type: DexPilot
+  hand_side: right
+  maxeval: 50
+  ftol_abs: 0.0001
+robot:
+  type: revo3_hand
+  num_fingers: 5
+  wrist_link: right_hand_base_link
+  tip_links:
+  - right_thumb_retarget_tip
+  - right_index_retarget_tip
+  - right_middle_retarget_tip
+  - right_ring_retarget_tip
+  - right_little_retarget_tip
+retarget:
+  huber_delta: 3.0
+  norm_delta: 0.04
+  scaling: 1.342
+  project_dist: 0.03
+  escape_dist: 0.05
+  eta1: 0.0001
+  eta2: 0.03
+  lp_alpha: 0.4
+  mediapipe_rotation:
+    x: -7.0
+    y: -3.0
+    z: -10.0
+render:
+  camera:
+    azimuth: 180
+    elevation: -20
+    distance: 0.5

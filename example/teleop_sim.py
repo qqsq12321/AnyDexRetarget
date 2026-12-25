@@ -413,7 +413,7 @@ def main():
     parser.add_argument("--robot", type=str, default="shadow",
                         choices=["shadow", "wuji", "allegro", "leap",
                                  "inspire", "ability", "svh", "rohand",
-                                 "linkerhand_l21", "linker_l6", "linker_l20", "unitree_dex5", "sharpa", "gaia"],
+                                 "linkerhand_l21", "linker_l6", "linker_l20", "unitree_dex5", "sharpa", "gaia", "revo3"],
                         help="Robot hand type (default: shadow)")
     parser.add_argument("--hand", type=str, default="right", choices=["left", "right"],
                         help="Hand side (default: right)")
@@ -448,7 +448,7 @@ def main():
             "leap": "leap_hand", "inspire": "inspire_hand", "ability": "ability_hand",
             "svh": "svh_hand", "rohand": "rohand", "linkerhand_l21": "linkerhand_l21",
             "linker_l6": "linker_l6", "linker_l20": "linker_l20", "unitree_dex5": "unitree_dex5_hand", "sharpa": "sharpa_hand",
-            "gaia": "gaia_hand20",
+            "gaia": "gaia_hand20", "revo3": "revo3_hand",
         }
         config_dir = config_dir_for(args.input)
         robot_file = robot_name_map.get(args.robot, args.robot)

@@ -37,7 +37,8 @@ from input.pico4 import JOINT_21_INDICES
 
 SOURCES = ("pico4", "pico_umetrack", "pico_fah", "pico_fah_l")
 ROBOT_NAME_MAP = {"sharpa": "sharpa_hand", "linker_l20": "linker_l20", "wuji": "wuji_hand",
-                  "shadow": "shadow_hand", "inspire": "inspire_hand", "gaia": "gaia_hand20"}
+                  "shadow": "shadow_hand", "inspire": "inspire_hand", "gaia": "gaia_hand20",
+                  "revo3": "revo3_hand"}
 
 # MediaPipe segment chains per finger: MCP->PIP->DIP->TIP, and wrist->MCP.
 FINGERS = {"thumb": (1, 2, 3, 4), "index": (5, 6, 7, 8), "middle": (9, 10, 11, 12),
