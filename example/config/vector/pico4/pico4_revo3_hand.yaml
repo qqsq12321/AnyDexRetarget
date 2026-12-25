@@ -46,9 +46,8 @@ retarget:
   - {origin: right_hand_base_link, task: right_little_PIP_link, origin_kp: 0, task_kp: 18}
 
   mediapipe_rotation:
-    x: -10.0
-    y: -3.0
-    z: -10.0
+    right: {x: -10.0, y: -3.0, z: -10.0}
+    left: {x: 10.0, y: -3.0, z: 10.0}
 
 render:
   camera:
