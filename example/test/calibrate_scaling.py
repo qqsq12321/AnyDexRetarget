@@ -26,7 +26,10 @@ from pathlib import Path
 
 import numpy as np
 import yaml
-from ruamel.yaml import YAML
+try:
+    from ruamel.yaml import YAML
+except ImportError:  # fall back to PyYAML when ruamel is unavailable
+    YAML = None
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE_ROOT = Path(__file__).resolve().parents[1]
@@ -53,7 +56,7 @@ ROBOT_NAME_MAP = {
     "leap": "leap_hand", "inspire": "inspire_hand", "ability": "ability_hand",
     "svh": "svh_hand", "rohand": "rohand", "linkerhand_l21": "linkerhand_l21",
     "linker_l20": "linker_l20", "unitree_dex5": "unitree_dex5_hand", "sharpa": "sharpa_hand",
-    "gaia": "gaia_hand20",
+    "revo3": "revo3_hand", "gaia": "gaia_hand20",
 }
 
 # Live sources only: calibration captures a held pose, not a recording.
@@ -90,10 +93,15 @@ def _write_adaptive(config_path: Path, result: dict, backup: bool = True):
     """Update retarget.segment_scaling in an adaptive config YAML."""
     if backup:
         _backup_config(config_path)
-    ryaml = YAML()
-    ryaml.preserve_quotes = True
-    with open(config_path) as f:
-        doc = ryaml.load(f)
+    if YAML is not None:
+        ryaml = YAML()
+        ryaml.preserve_quotes = True
+        with open(config_path) as f:
+            doc = ryaml.load(f)
+    else:
+        ryaml = None
+        with open(config_path) as f:
+            doc = yaml.safe_load(f)
 
     seg = doc["retarget"]["segment_scaling"]
     for fname, vals in result.items():
@@ -109,17 +117,25 @@ def _write_adaptive(config_path: Path, result: dict, backup: bool = True):
             dst[i] = v
 
     with open(config_path, "w") as f:
-        ryaml.dump(doc, f)
+        if ryaml is not None:
+            ryaml.dump(doc, f)
+        else:
+            yaml.safe_dump(doc, f, sort_keys=False, allow_unicode=True)
 
 
 def _write_vector(config_path: Path, result: dict, backup: bool = True):
     """Update key_vectors[*].scale in a vector config YAML."""
     if backup:
         _backup_config(config_path)
-    ryaml = YAML()
-    ryaml.preserve_quotes = True
-    with open(config_path) as f:
-        doc = ryaml.load(f)
+    if YAML is not None:
+        ryaml = YAML()
+        ryaml.preserve_quotes = True
+        with open(config_path) as f:
+            doc = ryaml.load(f)
+    else:
+        ryaml = None
+        with open(config_path) as f:
+            doc = yaml.safe_load(f)
 
     kv_list = doc["retarget"]["key_vectors"]
     for entry in kv_list:
@@ -132,7 +148,10 @@ def _write_vector(config_path: Path, result: dict, backup: bool = True):
             entry["scale"] = float(result[fname][level])
 
     with open(config_path, "w") as f:
-        ryaml.dump(doc, f)
+        if ryaml is not None:
+            ryaml.dump(doc, f)
+        else:
+            yaml.safe_dump(doc, f, sort_keys=False, allow_unicode=True)
 
 
 def write_configs(args, robot_file, result, cumulative_result, explicit_config_path=None):

@@ -69,7 +69,7 @@ class KeyVectorOptimizer(BaseOptimizer):
                 return f"{name[:-1]}L" if name.endswith('R') else name
             origin_names = [_replace(n) for n in origin_names_raw]
             task_names   = [_replace(n) for n in task_names_raw]
-        elif robot_type in ('linker_l20', 'sharpa_hand', 'gaia_hand20') and self.hand_side == 'left':
+        elif robot_type in ('linker_l20', 'sharpa_hand', 'gaia_hand20', 'revo3_hand') and self.hand_side == 'left':
             def _replace(name):
                 return name.replace('right_', 'left_')
             origin_names = [_replace(n) for n in origin_names_raw]

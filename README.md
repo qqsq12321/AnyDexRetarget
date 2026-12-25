@@ -87,6 +87,7 @@ example/config/
 | **Unitree Dex5** | `unitree_dex5` | `unitree_dex5_hand` | Unitree Dex5 |
 | **Sharpa Hand** | `sharpa` | `sharpa_hand` | Sharpa Wave Hand, 5 fingers / 22 DOF |
 | **Gaia Hand20** | `gaia` | `gaia_hand20` | Gaia Hand20, 5 fingers |
+| **BrainCo Revo3** | `revo3` | `revo3_hand` | BrainCo Revo3, 5 fingers / 21 DOF |
 
 > **Note on Noitom configs:** Only `shadow_hand`, `wuji_hand`, and `inspire_hand` have been roughly calibrated for Noitom input. If you need to fine-tune the mapping accuracy between your hand and the robot hand, run `debug_skeleton.py` to visualize four skeletons side-by-side: **Blue** = raw input, **Yellow** = uniformly scaled by `pinch_scaling`, **Green** = after segment scaling, **Red** = retargeted FK result. Compare the skeleton sizes and adjust the corresponding YAML config parameters (`scaling`, `segment_scaling`, `key_vectors[].scale`, etc.) accordingly.
 >
