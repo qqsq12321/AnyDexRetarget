@@ -8,6 +8,7 @@ send them to real hardware via:
 - Gaia HandSDK (GaiaHand20 / Gaia20)
 - RS485 Modbus (Linker L20)
 - Sharpa Wave / Wave SE through the official Python SDK
+- BrainCo Revo3 through the official bc-revo3-sdk
 """
 
 import argparse
@@ -29,6 +30,7 @@ from output.real import (
     GaiaHand20Output,
     InspireSerialOutput,
     LinkerL20Output,
+    Revo3Output,
     SharpaWavePythonOutput,
     ShadowTCPOutput,
     WujiOutput,
@@ -71,6 +73,11 @@ def run_teleop(
     sharpa_connect_timeout: float = 10.0,
     sharpa_speed_coeff: float = 0.5,
     sharpa_current_coeff: float = 0.6,
+    revo3_port: str | None = None,
+    revo3_slave_id: int | None = None,
+    revo3_command_timeout_ms: int = 200,
+    revo3_rate_hz: float = 50.0,
+    revo3_dry_run: bool = False,
 ):
     """Run teleoperation with real hardware.
 
@@ -138,6 +145,15 @@ def run_teleop(
             connect_timeout=sharpa_connect_timeout,
             speed_coeff=sharpa_speed_coeff,
             current_coeff=sharpa_current_coeff,
+        )
+    elif robot_type == "revo3":
+        output = Revo3Output(
+            hand_side=hand_side,
+            port=revo3_port,
+            slave_id=revo3_slave_id,
+            command_timeout_ms=revo3_command_timeout_ms,
+            rate_hz=revo3_rate_hz,
+            dry_run=revo3_dry_run,
         )
     else:
         raise ValueError(f"Unknown robot type: {robot_type}")
@@ -215,6 +231,13 @@ def run_teleop(
                 f"(slcan={gaia_use_slcan}, main_board={gaia_has_main_board}, "
                 f"command_hz={gaia_command_hz:g}, pip_scale={gaia_pip_scale:g}, "
                 f"thumb_pip_scale={gaia_thumb_pip_scale:g})"
+            )
+        elif robot_type == "revo3":
+            print(
+                f"  Revo3 SDK: port={revo3_port or 'auto'} "
+                f"(slave_id={revo3_slave_id if revo3_slave_id is not None else 'auto'}, "
+                f"rate_hz={revo3_rate_hz:g}, command_timeout_ms={revo3_command_timeout_ms}, "
+                f"dry_run={revo3_dry_run})"
             )
         elif robot_type == "linker_l20":
             effective_l20_slave_id = l20_slave_id if l20_slave_id is not None else (0x29 if hand_side == "right" else 0x2A)
@@ -331,7 +354,7 @@ Examples:
                         choices=["adaptive", "vector", "dexpilot"],
                         help="Optimizer type: adaptive (default), vector (KeyVectorOptimizer), or dexpilot (DexPilotOptimizer)")
     parser.add_argument("--robot", type=str, default="wuji",
-                        choices=["wuji", "shadow", "inspire", "gaia", "linker_l20", "sharpa"],
+                        choices=["wuji", "shadow", "inspire", "gaia", "linker_l20", "sharpa", "revo3"],
                         help="Robot hand type (default: wuji)")
     parser.add_argument("--hand", type=str, default="right", choices=["left", "right"],
                         help="Hand side (default: right)")
@@ -404,6 +427,18 @@ Examples:
     parser.add_argument("--sharpa-current-coeff", type=float, default=0.6,
                         help="Sharpa current coefficient (default: 0.6; SE maximum is 0.6)")
 
+    # BrainCo Revo3 bc-revo3-sdk options
+    parser.add_argument("--revo3-port", type=str, default=None,
+                        help="Revo3 serial/CANFD device port (default: auto-detect)")
+    parser.add_argument("--revo3-slave-id", type=lambda x: int(x, 0), default=None,
+                        help="Revo3 slave ID (default: match reported hand side, else 127 right / 126 left)")
+    parser.add_argument("--revo3-command-timeout-ms", type=int, default=200,
+                        help="Revo3 Servo command timeout in ms (default: 200)")
+    parser.add_argument("--revo3-rate-hz", type=float, default=50.0,
+                        help="Revo3 position streaming rate in Hz (default: 50)")
+    parser.add_argument("--revo3-dry-run", action="store_true",
+                        help="Validate the Revo3 mapping without opening the SDK or hardware")
+
 
     args = parser.parse_args()
 
@@ -416,6 +451,7 @@ Examples:
             "gaia": "gaia_hand20",
             "linker_l20": "linker_l20",
             "sharpa": "sharpa_hand",
+            "revo3": "revo3_hand",
         }
         config_dir = config_dir_for(args.input)
         robot_file = robot_name_map.get(args.robot, args.robot)
@@ -455,6 +491,11 @@ Examples:
         sharpa_connect_timeout=args.sharpa_connect_timeout,
         sharpa_speed_coeff=args.sharpa_speed_coeff,
         sharpa_current_coeff=args.sharpa_current_coeff,
+        revo3_port=args.revo3_port,
+        revo3_slave_id=args.revo3_slave_id,
+        revo3_command_timeout_ms=args.revo3_command_timeout_ms,
+        revo3_rate_hz=args.revo3_rate_hz,
+        revo3_dry_run=args.revo3_dry_run,
     )
 
     if log is not None and len(log) > 0:

@@ -272,7 +272,7 @@ python teleop_sim.py --input replay --file path/to/record.pkl --robot shadow --h
 
 ### Real Hardware
 
-`teleop_real.py` provides real-hardware output drivers for **Wuji Hand**, **Shadow Hand** (TCP bridge), **Inspire Hand** (serial), and **Gaia Hand20** (official HandSDK).
+`teleop_real.py` provides real-hardware output drivers for **Wuji Hand**, **Shadow Hand** (TCP bridge), **Inspire Hand** (serial), **Gaia Hand20** (official HandSDK), **Linker L20** (RS485), **Sharpa Wave** (Python SDK), and **BrainCo Revo3** (official `bc-revo3-sdk`).
 
 ```bash
 cd example

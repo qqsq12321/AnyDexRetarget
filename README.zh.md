@@ -253,7 +253,7 @@ python teleop_sim.py --input replay --file path/to/record.pkl --robot shadow --h
 
 ### 真机控制
 
-`teleop_real.py` 已提供 **Wuji Hand**、**Shadow Hand**（TCP 桥接）、**Inspire Hand**（串口）和 **Gaia Hand20**（官方 HandSDK）的真机输出驱动。
+`teleop_real.py` 已提供 **Wuji Hand**、**Shadow Hand**（TCP 桥接）、**Inspire Hand**（串口）、**Gaia Hand20**（官方 HandSDK）、**Linker L20**（RS485）、**Sharpa Wave**（Python SDK）和 **BrainCo Revo3**（官方 `bc-revo3-sdk`）的真机输出驱动。
 
 ```bash
 cd example

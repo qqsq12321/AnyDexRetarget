@@ -19,6 +19,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "example"))
 
 from anydexretarget import Retargeter
+from output.real.drivers_revo3 import Revo3Error, Revo3Output, revo3_positions
 from output.sim.mujoco_output import (
     ROBOT_HAND_CONFIGS,
     map_retarget_qpos,
@@ -155,10 +156,48 @@ def verify_configs() -> None:
         print(f"[{side}] all {len(configs)} configs solved open/curl inputs")
 
 
+def verify_real_mapping() -> None:
+    """URDF/Pinocchio joints -> bc-revo3-sdk logical joints (rad -> deg)."""
+    expected_sdk = {
+        "little_MPR": 0, "little_MCP": 1, "little_PIP": 2, "little_DIP": 3,
+        "ring_MPR": 4, "ring_MCP": 5, "ring_PIP": 6, "ring_DIP": 7,
+        "middle_MPR": 8, "middle_MCP": 9, "middle_PIP": 10, "middle_DIP": 11,
+        "index_MPR": 12, "index_MCP": 13, "index_PIP": 14, "index_DIP": 15,
+        "thumb_MCP": 16, "thumb_PIP": 17, "thumb_DIP": 18,
+        "thumb_CMP": 19, "thumb_CMR": 20,
+    }
+    for side in ("right", "left"):
+        config = PROJECT_ROOT / "example/config/adaptive/mediapipe/mediapipe_revo3_hand.yaml"
+        optimizer = Retargeter.from_yaml(str(config), side).optimizer
+        names = list(optimizer.robot.dof_joint_names)
+        qpos = np.linspace(-0.3, 0.6, 21)
+        degrees = revo3_positions(qpos, names)
+        for name, value in zip(names, qpos):
+            suffix = name.removeprefix(f"{side}_").removesuffix("_joint")
+            assert abs(degrees[expected_sdk[suffix]] - np.degrees(value)) < 1e-9, name
+        output = Revo3Output(side, dry_run=True)
+        output.send(qpos, names)
+        assert output._target_deg == degrees
+        output.close()
+    for bad_q, bad_names in (
+        (np.zeros(20), ["x"] * 20),
+        (np.full(21, np.nan), ["x"] * 21),
+        (np.zeros(21), ["unknown_joint"] * 21),
+    ):
+        try:
+            revo3_positions(bad_q, bad_names)
+        except Revo3Error:
+            pass
+        else:
+            raise AssertionError("invalid Revo3 target was accepted")
+    print("Revo3 real-hand mapping passed")
+
+
 def main() -> None:
     for side in ("right", "left"):
         verify_side(side)
     verify_configs()
+    verify_real_mapping()
     print("Revo3 verification PASSED")
 
 

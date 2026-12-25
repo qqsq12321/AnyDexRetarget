@@ -1,5 +1,5 @@
 # BrainCo Revo3 Hand - KeyVectorOptimizer (Pico 4 input)
-# Initialised from the mediapipe calibration; tune scaling_factor per input source.
+# Initialised from the mediapipe calibration; tune finger_scaling per input source.
 # Joint order: thumb, index, middle, ring, pinky; vectors are wrist->tip and wrist->PIP.
 
 optimizer:
@@ -13,7 +13,26 @@ retarget:
   norm_delta: 0.04
   lp_alpha: 0.4
 
-  scaling_factor: 1.342
+  # Per-finger scale (vectors are grouped by task_kp's finger).
+  finger_scaling:
+    thumb: 1.352
+    index: 1.352
+    middle: 1.332
+    ring: 1.362
+    pinky: 1.49
+  # Pinch contact: pulls the thumb tip and the closest finger tip together
+  # once they are within d2 (cm) of each other, so a pinch actually closes
+  # instead of leaving a gap between the fingertip surfaces.
+  w_contact: 2.0
+  contact:
+    thumb_tip_link: right_thumb_retarget_tip
+    thumb_tip_kp: 4
+    fingers:
+      - {tip_link: right_index_retarget_tip, tip_kp: 8, d1: 1.0, d2: 3.0}
+      - {tip_link: right_middle_retarget_tip, tip_kp: 12, d1: 1.0, d2: 3.0}
+      - {tip_link: right_ring_retarget_tip, tip_kp: 16, d1: 1.0, d2: 3.0}
+      - {tip_link: right_little_retarget_tip, tip_kp: 20, d1: 1.0, d2: 3.0}
+
   key_vectors:
   - {origin: right_hand_base_link, task: right_thumb_retarget_tip, origin_kp: 0, task_kp: 4}
   - {origin: right_hand_base_link, task: right_index_retarget_tip, origin_kp: 0, task_kp: 8}
@@ -27,7 +46,7 @@ retarget:
   - {origin: right_hand_base_link, task: right_little_PIP_link, origin_kp: 0, task_kp: 18}
 
   mediapipe_rotation:
-    x: -7.0
+    x: -10.0
     y: -3.0
     z: -10.0
 
