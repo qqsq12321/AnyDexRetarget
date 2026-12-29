@@ -183,7 +183,7 @@ def verify_side(side: str) -> None:
 def verify_configs() -> None:
     configs = sorted((PROJECT_ROOT / "example/config").glob("*/*/*_linker_l6.yaml"))
     kinds = ("adaptive", "vector", "dexpilot")
-    inputs = ("avp", "mediapipe", "noitom", "pico4", "pico_umetrack", "quest3")
+    inputs = ("avp", "mediapipe", "noitom", "pico4", "pico_umetrack", "quest3", "tachin")
     expected = {PROJECT_ROOT / f"example/config/{kind}/{source}/{source}_linker_l6.yaml"
                 for kind in kinds for source in inputs}
     assert set(configs) == expected, ("Missing configs", expected - set(configs),

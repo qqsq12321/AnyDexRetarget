@@ -1,0 +1,96 @@
+# BrainCo Revo3 Hand - KeyVectorOptimizer (Tachin EMF glove input)
+# Tachin only measures fingertip 6DoF; the SDK's intermediate joints (PIP/DIP)
+# are IK guesses and are NOT used as targets. Five wrist->tip vectors plus
+# wrist->thumb-MCP, with a soft flexion-share prior to resolve the remaining
+# redundancy.
+#
+# Revo3 URDF: thumb_MCP is CMC flexion, thumb_PIP is the anatomical MCP,
+# thumb_DIP is the anatomical IP. The thumb has no MCP abduction; the root
+# CMP (CMC abduction) moves the tip toward the pinky, while positive CMR
+# (CMC rotation, limited to >= 0) moves it slightly radial and is needed for
+# opposition.
+
+optimizer:
+  type: "KeyVectorOptimizer"
+
+robot:
+  type: "revo3_hand"
+
+retarget:
+  huber_delta: 2.0
+  norm_delta: 0.04
+  lp_alpha: 0.4
+
+  scaling_factor: 1.284
+  finger_scaling:
+    thumb: 1.15
+    index: 1.192
+    middle: 1.195
+    ring: 1.271
+    pinky: 1.41
+
+  # Output-side flexion gain: joints stay unchanged when open, and are
+  # multiplied by 1 -> gain as the finger's total MCP+PIP+DIP flexion goes
+  # from 0 to ref_deg (applied after IK and filtering; clamped to limits).
+  flexion_gain:
+    enabled: true
+    gain: 1.25
+    ref_deg: 200.0
+    chains:
+      - ['{side}_index_MCP_joint', '{side}_index_PIP_joint', '{side}_index_DIP_joint']
+      - ['{side}_middle_MCP_joint', '{side}_middle_PIP_joint', '{side}_middle_DIP_joint']
+      - ['{side}_ring_MCP_joint', '{side}_ring_PIP_joint', '{side}_ring_DIP_joint']
+      - ['{side}_little_MCP_joint', '{side}_little_PIP_joint', '{side}_little_DIP_joint']
+
+  # Pinch contact: pulls the thumb tip and the closest finger tip together
+  # once they are within d2 (cm) of each other, so a pinch actually closes
+  # instead of leaving a gap between the fingertip surfaces.
+  w_contact: 0.0
+  contact:
+    thumb_tip_link: right_thumb_retarget_tip
+    thumb_tip_kp: 4
+    fingers:
+      - {tip_link: right_index_retarget_tip, tip_kp: 8, d1: 1.0, d2: 3.0}
+      - {tip_link: right_middle_retarget_tip, tip_kp: 12, d1: 1.0, d2: 3.0}
+      - {tip_link: right_ring_retarget_tip, tip_kp: 16, d1: 1.0, d2: 3.0}
+      - {tip_link: right_little_retarget_tip, tip_kp: 20, d1: 1.0, d2: 3.0}
+
+  key_vectors:
+  - {origin: right_hand_base_link, task: right_thumb_retarget_tip, origin_kp: 0, task_kp: 4}
+  - {origin: right_hand_base_link, task: right_index_retarget_tip, origin_kp: 0, task_kp: 8}
+  - {origin: right_hand_base_link, task: right_middle_retarget_tip, origin_kp: 0, task_kp: 12}
+  - {origin: right_hand_base_link, task: right_ring_retarget_tip, origin_kp: 0, task_kp: 16}
+  - {origin: right_hand_base_link, task: right_little_retarget_tip, origin_kp: 0, task_kp: 20}
+  - {origin: right_hand_base_link, task: right_thumb_PIP_link, origin_kp: 0, task_kp: 2}
+
+  flexion_share:
+    weight: 4.0
+    shares: [0.40, 0.25]  # PIP and DIP fractions of positive total curl, soft only.
+    chains:
+      - ['{side}_index_MCP_joint', '{side}_index_PIP_joint', '{side}_index_DIP_joint']
+      - ['{side}_middle_MCP_joint', '{side}_middle_PIP_joint', '{side}_middle_DIP_joint']
+      - ['{side}_ring_MCP_joint', '{side}_ring_PIP_joint', '{side}_ring_DIP_joint']
+      - ['{side}_little_MCP_joint', '{side}_little_PIP_joint', '{side}_little_DIP_joint']
+
+  # Under-constrained finger roll/abduction joints: with only one wrist->tip
+  # vector per finger they are free and can flip between mirror branches while
+  # the finger curls. Keep them near 0 (soft).
+  joint_prior:
+    weight: 2.0
+    target_deg: 0.0
+    joints:
+      - '{side}_index_MPR_joint'
+      - '{side}_middle_MPR_joint'
+      - '{side}_ring_MPR_joint'
+      - '{side}_little_MPR_joint'
+
+  mediapipe_rotation:
+    x: -7.0
+    y: -10.0
+    z: -5.0
+
+render:
+  camera:
+    azimuth: 135
+    elevation: -20
+    distance: 0.5

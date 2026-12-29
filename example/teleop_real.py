@@ -76,7 +76,7 @@ def run_teleop(
     revo3_port: str | None = None,
     revo3_slave_id: int | None = None,
     revo3_command_timeout_ms: int = 200,
-    revo3_rate_hz: float = 50.0,
+    revo3_rate_hz: float = 100.0,
     revo3_dry_run: bool = False,
 ):
     """Run teleoperation with real hardware.
@@ -175,6 +175,7 @@ def run_teleop(
 
     def input_thread_fn():
         nonlocal qpos_ready, input_frame_count, input_thread_error
+        last_pose = None
         while not stop_event.is_set():
             try:
                 fingers_data = input_device.get_fingers_data()
@@ -192,6 +193,13 @@ def run_teleop(
                     break
                 time.sleep(0.01)
                 continue
+
+            # Process every new input frame as soon as it arrives; only yield
+            # when the source is still returning the same cached frame.
+            if last_pose is not None and np.array_equal(fingers_pose, last_pose):
+                time.sleep(0.001)
+                continue
+            last_pose = fingers_pose.copy()
 
             if enable_recording and input_data_log is not None:
                 input_data_log.append({
@@ -434,8 +442,8 @@ Examples:
                         help="Revo3 slave ID (default: match reported hand side, else 127 right / 126 left)")
     parser.add_argument("--revo3-command-timeout-ms", type=int, default=200,
                         help="Revo3 Servo command timeout in ms (default: 200)")
-    parser.add_argument("--revo3-rate-hz", type=float, default=50.0,
-                        help="Revo3 position streaming rate in Hz (default: 50)")
+    parser.add_argument("--revo3-rate-hz", type=float, default=100.0,
+                        help="Revo3 position streaming rate in Hz (default: 100)")
     parser.add_argument("--revo3-dry-run", action="store_true",
                         help="Validate the Revo3 mapping without opening the SDK or hardware")
 

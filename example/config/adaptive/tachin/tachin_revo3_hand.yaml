@@ -1,0 +1,61 @@
+# AdaptiveOptimizerAnalytical Configuration for Tachin EMF glove input
+# BrainCo Revo3 hand (5 fingers, 21 DOF: thumb 5, index/middle/ring/little 4).
+# Initial profile: segment_scaling calibrated from example/data/right.mp4
+# (test/calibrate_scaling.py --robot revo3 --input video); other input sources
+# inherit the mediapipe capture as a starting point and should be re-tuned
+# with test/calibrate_scaling.py --robot revo3 --input tachin.
+# Adaptive blend: TipDirVec when pinching, FullHandVec otherwise
+# Loss: L = Σ (α_i * L_tip_dir_vec_i + (1-α_i) * L_full_hand_i) + norm_delta * ||Δq||²
+# Uses Huber loss + analytical gradients + NLopt SLSQP
+
+optimizer:
+  type: "AdaptiveOptimizerAnalytical"
+
+robot:
+  type: "revo3_hand"
+
+retarget:
+  # Huber loss thresholds
+  huber_delta: 2.0             # Position Huber threshold (cm)
+  huber_delta_dir: 0.5         # Direction Huber threshold
+
+  # Regularization
+  norm_delta: 0.04             # Velocity regularization weight
+
+  # TipDirVec parameters
+  w_pos: 5.0                   # Tip position weight (wrist → tip vectors)
+  w_dir: 1.0                   # Tip direction weight (link4 → tip vectors)
+  project_tip_dir: false       # Whether to project tip direction
+
+  # FullHandVec parameters
+  w_full_hand: 1.0             # Full hand vec weight
+  pinch_scaling: 1.2
+  alpha: 1.0
+  lp_alpha: 0.4
+  w_contact: 6.0
+  segment_scaling:
+    thumb: [1.306, 1.586, 0.984, 1.026]
+    index: [1.114, 1.456, 1.044, 1.195]
+    middle: [1.241, 1.463, 0.887, 1.052]
+    ring: [1.265, 1.563, 1.036, 1.214]
+    pinky: [1.161, 2.11, 1.642, 1.513]
+
+  # Pinch distance thresholds (cm) for each finger
+  # d < d1: TipDirVec mode (α=1), d > d2: FullHandVec mode (α=0)
+  pinch_thresholds:
+    index: {d1: 2.0, d2: 4.0}
+    middle: {d1: 2.0, d2: 4.0}
+    ring: {d1: 2.0, d2: 4.0}
+    pinky: {d1: 2.0, d2: 4.0}
+
+  # MediaPipe rotation adjustment (degrees)
+  mediapipe_rotation:
+    x: -8.0
+    y: 0.0
+    z: -5.0
+
+render:
+  camera:
+    azimuth: 135
+    elevation: -20
+    distance: 0.5

@@ -1,0 +1,77 @@
+# Sharpa Hand - KeyVectorOptimizer (Tachin EMF glove input)
+# Tachin only measures fingertip 6DoF; the SDK's intermediate joints (PIP/DIP)
+# are IK guesses and are NOT used as targets. Five wrist->tip vectors plus
+# wrist->thumb-MCP, with a soft flexion-share prior to resolve the remaining
+# redundancy.
+
+optimizer:
+  type: "KeyVectorOptimizer"
+
+robot:
+  type: "sharpa_hand"
+
+retarget:
+  huber_delta: 2.0
+  norm_delta: 0.04
+  lp_alpha: 0.4
+
+  scaling_factor: 1.169
+  finger_scaling:
+    thumb: 1.227
+    index: 1.078
+    middle: 1.111
+    ring: 1.169
+    pinky: 1.29
+
+  # Pinch contact: pulls the thumb tip and the closest finger tip together
+  # once they are within d2 (cm) of each other, so a pinch actually closes
+  # instead of leaving a gap between the fingertip surfaces.
+  w_contact: 2.0
+  contact:
+    thumb_tip_link: right_thumb_fingertip
+    thumb_tip_kp: 4
+    fingers:
+      - {tip_link: right_index_fingertip, tip_kp: 8, d1: 1.0, d2: 3.0}
+      - {tip_link: right_middle_fingertip, tip_kp: 12, d1: 1.0, d2: 3.0}
+      - {tip_link: right_ring_fingertip, tip_kp: 16, d1: 1.0, d2: 3.0}
+      - {tip_link: right_pinky_fingertip, tip_kp: 20, d1: 1.0, d2: 3.0}
+
+  key_vectors:
+  - {origin: right_hand_C_MC, task: right_thumb_fingertip, origin_kp: 0, task_kp: 4}
+  - {origin: right_hand_C_MC, task: right_index_fingertip, origin_kp: 0, task_kp: 8}
+  - {origin: right_hand_C_MC, task: right_middle_fingertip, origin_kp: 0, task_kp: 12}
+  - {origin: right_hand_C_MC, task: right_ring_fingertip, origin_kp: 0, task_kp: 16}
+  - {origin: right_hand_C_MC, task: right_pinky_fingertip, origin_kp: 0, task_kp: 20}
+  - {origin: right_hand_C_MC, task: right_thumb_PP, origin_kp: 0, task_kp: 2}
+
+  flexion_share:
+    weight: 4.0
+    shares: [0.40, 0.25]  # PIP and DIP fractions of positive total curl, soft only.
+    chains:
+      - ['{side}_index_MCP_FE', '{side}_index_PIP', '{side}_index_DIP']
+      - ['{side}_middle_MCP_FE', '{side}_middle_PIP', '{side}_middle_DIP']
+      - ['{side}_ring_MCP_FE', '{side}_ring_PIP', '{side}_ring_DIP']
+      - ['{side}_pinky_MCP_FE', '{side}_pinky_PIP', '{side}_pinky_DIP']
+
+  # Under-constrained finger abduction/roll joints: with only one wrist->tip
+  # vector per finger they are free and can flip between mirror branches while
+  # the finger curls. Keep them near 0 (soft).
+  joint_prior:
+    weight: 20.0
+    target_deg: 0.0
+    joints:
+      - '{side}_index_MCP_AA'
+      - '{side}_middle_MCP_AA'
+      - '{side}_ring_MCP_AA'
+      - '{side}_pinky_MCP_AA'
+
+  mediapipe_rotation:
+    x: -10.0
+    y: 0.0
+    z: -10.0
+
+render:
+  camera:
+    azimuth: 135
+    elevation: -20
+    distance: 0.5

@@ -1,0 +1,43 @@
+# Inspire Hand - KeyVectorOptimizer (Tachin EMF glove input)
+# Key-vector-based retargeting using palm-to-link vectors
+# Optimizes Huber loss between robot vectors and scaled human vectors
+
+optimizer:
+  type: "KeyVectorOptimizer"
+
+robot:
+  type: "inspire_hand"
+  urdf_path: "assets/inspire_hand/inspire_hand_right.urdf"
+
+retarget:
+  huber_delta: 2.0             # Huber loss threshold (cm)
+  norm_delta: 0.04             # Velocity regularization weight
+  lp_alpha: 0.4                # Low-pass filter coefficient
+
+  # Key vectors define the mapping from human hand to robot hand
+  # Each vector: {origin: robot_link, task: robot_link, origin_kp: mp_idx, task_kp: mp_idx}
+  # MediaPipe indices: 0=wrist, 1-4=thumb, 5-8=index, 9-12=middle, 13-16=ring, 17-20=pinky
+  # scaling_factor: single global scale applied to every vector (replaces the old per-vector scale)
+  scaling_factor: 1.22
+  key_vectors:
+  - {origin: hand_base_link, task: thumb_tip, origin_kp: 0, task_kp: 4}
+  - {origin: hand_base_link, task: index_tip, origin_kp: 0, task_kp: 8}
+  - {origin: hand_base_link, task: middle_tip, origin_kp: 0, task_kp: 12}
+  - {origin: hand_base_link, task: ring_tip, origin_kp: 0, task_kp: 16}
+  - {origin: hand_base_link, task: pinky_tip, origin_kp: 0, task_kp: 20}
+  - {origin: hand_base_link, task: thumb_proximal, origin_kp: 0, task_kp: 2}
+  - {origin: hand_base_link, task: index_proximal, origin_kp: 0, task_kp: 6}
+  - {origin: hand_base_link, task: middle_proximal, origin_kp: 0, task_kp: 10}
+  - {origin: hand_base_link, task: ring_proximal, origin_kp: 0, task_kp: 14}
+  - {origin: hand_base_link, task: pinky_proximal, origin_kp: 0, task_kp: 18}
+
+  mediapipe_rotation:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+
+render:
+  camera:
+    azimuth: 180
+    elevation: -20
+    distance: 0.5

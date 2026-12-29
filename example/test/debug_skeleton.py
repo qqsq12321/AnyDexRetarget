@@ -520,7 +520,11 @@ def main():
 
     def input_thread_fn():
         nonlocal latest_raw_mediapipe_kp, latest_retarget_input_kp, latest_qpos
+        # The viewer runs at ~50 Hz; retargeting in a tight loop burns a core
+        # and starves live input reader threads (e.g. Tachin) through the GIL.
+        input_period = 1.0 / 60.0
         while not stop_event.is_set():
+            loop_start = time.monotonic()
             try:
                 fingers_data = input_device.get_fingers_data()
             except Exception:
@@ -559,6 +563,9 @@ def main():
                 latest_raw_mediapipe_kp = raw_mediapipe_kp.copy()
                 latest_retarget_input_kp = retarget_input_kp.copy()
                 latest_qpos = qpos.copy()
+            remaining = input_period - (time.monotonic() - loop_start)
+            if remaining > 0:
+                time.sleep(remaining)
 
     input_thread = threading.Thread(target=input_thread_fn, daemon=True)
 
@@ -652,6 +659,8 @@ def main():
         pass
     finally:
         stop_event.set()
+        if hasattr(input_device, "stop"):
+            input_device.stop()
         viewer.close()
         print("Done.")
 

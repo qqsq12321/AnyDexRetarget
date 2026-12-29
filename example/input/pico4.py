@@ -225,25 +225,87 @@ def _build_broadcast_packet(ip: str) -> bytes:
     return bytes(pkt)
 
 
-def _get_local_ips() -> list[str]:
-    ips = []
+def _is_lan_ipv4(ip: str) -> bool:
+    """Return False for loopback/link-local and TUN-proxy fake addresses."""
+    if not ip or ip.startswith(('127.', '169.254.', '0.')):
+        return False
+    try:
+        first, second = (int(part) for part in ip.split('.')[:2])
+    except ValueError:
+        return False
+    # 198.18.0.0/15 is the benchmark range used by TUN proxies (e.g. Clash
+    # Meta's fake-ip).  Broadcasting there never reaches the LAN.
+    if first == 198 and second in (18, 19):
+        return False
+    return True
+
+
+def _broadcast_for(ip: str, netmask: str | None) -> str | None:
+    """Compute the subnet broadcast address; assume /24 when unknown."""
+    try:
+        ip_int = int.from_bytes(socket.inet_aton(ip), 'big')
+        mask_int = int.from_bytes(socket.inet_aton(netmask or '255.255.255.0'), 'big')
+    except OSError:
+        return None
+    return socket.inet_ntoa(((ip_int & mask_int) | (~mask_int & 0xFFFFFFFF)).to_bytes(4, 'big'))
+
+
+def _get_local_broadcasts() -> list[tuple[str, str]]:
+    """Return ``(ip, broadcast)`` for every active LAN IPv4 interface.
+
+    ``socket.getaddrinfo(gethostname())`` usually returns only ``127.0.1.1``
+    on Linux, and routing to 8.8.8.8 through a TUN proxy yields
+    ``198.18.0.1``.  Enumerate real interfaces so the headset hears the LAN
+    address on the matching subnet broadcast.
+    """
+    pairs: list[tuple[str, str]] = []
+    try:
+        import psutil
+    except ImportError:
+        psutil = None
+    if psutil is not None:
+        stats = psutil.net_if_stats()
+        for name, addrs in psutil.net_if_addrs().items():
+            stat = stats.get(name)
+            if stat is not None and not stat.isup:
+                continue
+            for addr in addrs:
+                if addr.family != socket.AF_INET or not _is_lan_ipv4(addr.address):
+                    continue
+                bcast = addr.broadcast or _broadcast_for(addr.address, addr.netmask)
+                if bcast:
+                    pairs.append((addr.address, bcast))
+    if pairs:
+        return list(dict.fromkeys(pairs))
+
+    # Fallback without psutil: hostname / default-route heuristic.
+    ips: list[str] = []
     try:
         for info in socket.getaddrinfo(socket.gethostname(), None):
-            if info[0] == socket.AF_INET:
-                ip = info[4][0]
-                if not ip.startswith('127.'):
-                    ips.append(ip)
-    except Exception:
+            if info[0] == socket.AF_INET and _is_lan_ipv4(info[4][0]):
+                ips.append(info[4][0])
+    except OSError:
         pass
     if not ips:
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             s.connect(('8.8.8.8', 80))
-            ips.append(s.getsockname()[0])
+            ip = s.getsockname()[0]
             s.close()
-        except Exception:
+            if _is_lan_ipv4(ip):
+                ips.append(ip)
+        except OSError:
             pass
-    return list(dict.fromkeys(ips))
+    result = []
+    for ip in dict.fromkeys(ips):
+        bcast = _broadcast_for(ip, None)
+        if bcast:
+            result.append((ip, bcast))
+    return result
+
+
+def _get_local_ips() -> list[str]:
+    return [ip for ip, _ in _get_local_broadcasts()]
 
 
 # ── Main class ────────────────────────────────────────────────────────────────
@@ -425,15 +487,12 @@ class Pico4:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         try:
             while not self._stop.is_set():
-                for ip in _get_local_ips():
-                    parts = ip.split('.')
-                    if len(parts) == 4:
-                        bcast = '.'.join(parts[:3]) + '.255'
-                        pkt = _build_broadcast_packet(ip)
-                        try:
-                            sock.sendto(pkt, (bcast, self._broadcast_port))
-                        except OSError:
-                            pass
+                for ip, bcast in _get_local_broadcasts():
+                    pkt = _build_broadcast_packet(ip)
+                    try:
+                        sock.sendto(pkt, (bcast, self._broadcast_port))
+                    except OSError:
+                        pass
                 self._stop.wait(_BROADCAST_INTERVAL_S)
         finally:
             sock.close()

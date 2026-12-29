@@ -135,7 +135,7 @@ class Revo3Output(HandOutput):
         port: str | None = None,
         slave_id: int | None = None,
         command_timeout_ms: int = 200,
-        rate_hz: float = 50.0,
+        rate_hz: float = 100.0,
         dry_run: bool = False,
     ):
         side = str(hand_side).lower()

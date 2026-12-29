@@ -38,7 +38,7 @@ https://github.com/user-attachments/assets/e3a2432a-129f-4b76-98c7-a4834b7240ba
 - **三种优化器**：`adaptive`（对指感知，默认）、`vector`（关键向量匹配）和 `dexpilot`（自适应距离投影，用于稳定抓取）
 - **高精度对指**：自适应优化，精确的拇指-手指接触
 - **实时性能**：解析梯度 + NLopt SLSQP（~2ms/帧）
-- **多输入源**：Apple Vision Pro、Meta Quest 3、Noitom PNS-G 动捕手套、笔记本摄像头（MediaPipe）、录制数据回放
+- **多输入源**：Apple Vision Pro、Meta Quest 3、PICO 相机（UmeTrack / FAH）、Noitom PNS-G 动捕手套、途见科技 EMF 手套、笔记本摄像头（MediaPipe）、录制数据回放
 
 ## 目录
 
@@ -64,14 +64,18 @@ example/config/
 │   ├── quest3/        # Meta Quest 3
 │   ├── pico4/         # Pico 4
 │   ├── pico_umetrack/ # PICO 双目相机 + UmeTrack（Hand 仓库）
-│   └── noitom/        # Noitom PNS-G 动捕手套
+│   ├── pico_fah/      # PICO 左目相机 + FAH-S
+│   ├── noitom/        # Noitom PNS-G 动捕手套
+│   └── tachin/        # 途见科技 Pro-E EMF 手套
 └── vector/            # KeyVectorOptimizer
     ├── mediapipe/
     ├── avp/
     ├── quest3/
     ├── pico4/
     ├── pico_umetrack/
-    └── noitom/
+    ├── pico_fah/
+    ├── noitom/
+    └── tachin/
 ```
 
 | 机器人 | `--robot` 参数 | 配置后缀 | 说明 |
@@ -98,6 +102,8 @@ example/config/
 > cd example
 > python test/debug_skeleton.py --robot inspire --input noitom --noitom-local-ip 192.168.5.25
 > ```
+>
+> **途见科技配置说明：** `tachin/` 下的配置由 Noitom 配置复制而来，`mediapipe_rotation` 已归零。请用 `--input tachin` 运行 `calibrate_rotation.py` 和 `debug_skeleton.py`，针对实际手套和机械手进行微调。
 
 ## 仓库结构
 
@@ -120,7 +126,9 @@ example/config/
 │   │   ├── cli.py                         # 共享的 --input 与各设备参数
 │   │   ├── landmark_utils.py              # 共享 MediaPipe 关键点处理
 │   │   ├── camera.py / video.py / ...     # 各输入设备
-│   │   └── noitom.py                      # Noitom PNS-G 手套输入
+│   │   ├── noitom.py                      # Noitom PNS-G 手套输入
+│   │   ├── tachin.py                      # 途见科技 Pro-E EMF 手套输入
+│   │   └── third_party/tachin/            # Tachin EMF SSE 读取器 + QnBot SDK 桥接
 │   ├── output/                            # retargeting 之后的输出处理，每个手型单独脚本
 │   │   ├── real/                          # 真机驱动 (drivers_wuji.py, drivers_shadow.py, ...)
 │   │   └── sim/                           # MuJoCo 仿真 qpos 映射 (mujoco_output.py)
@@ -137,7 +145,9 @@ example/config/
 │   │   │   ├── mediapipe/                 # MediaPipe（摄像头/视频/回放）
 │   │   │   ├── pico4/                     # Pico 4
 │   │   │   ├── pico_umetrack/             # PICO 双目相机 + UmeTrack
-│   │   │   └── noitom/                    # Noitom PNS-G 手套
+│   │   │   ├── pico_fah/                  # PICO 左目相机 + FAH-S
+│   │   │   ├── noitom/                    # Noitom PNS-G 手套
+│   │   │   └── tachin/                    # 途见科技 Pro-E EMF 手套
 │   │   ├── vector/                        # KeyVectorOptimizer 配置（目录结构相同）
 │   │   └── dexpilot/                      # DexPilotOptimizer 配置（目录结构相同）
 │   └── data/                              # 示例录制数据
@@ -153,6 +163,7 @@ example/config/
 - （可选）Apple Vision Pro + [Tracking Streamer](https://apps.apple.com/us/app/tracking-streamer/id6478969032) 应用
 - （可选）Meta Quest 3 + [Hand Tracking Streamer](https://github.com/wengmister/hand-tracking-streamer) 应用
 - （可选）Noitom PNS-G 动捕手套 + [Axis Studio](https://www.noitom.com.cn/axis-studio)（Windows）
+- （可选）途见科技 Pro-E EMF 手套 + Tachin 采集服务、`~/.tachin-q/*/builtin` 下的 QnBot SDK，以及 `g++`
 
 ### 安装步骤
 
@@ -247,6 +258,12 @@ python teleop_sim.py --input realsense --show-video --robot shadow --hand right
 # Noitom PNS-G 手套
 python teleop_sim.py --input noitom --noitom-local-ip 192.168.5.25 --robot inspire --hand right
 
+# 途见科技 EMF 手套：配置数据串口并创建会话
+python teleop_sim.py --input tachin --tachin-serial-port /dev/ttyACM0 --robot sharpa --hand right
+
+# 途见科技 EMF 手套：订阅 Tachin 上位机中已打开的会话
+python teleop_sim.py --input tachin --robot sharpa --hand right
+
 # 回放你自己的录制文件（.pkl）
 python teleop_sim.py --input replay --file path/to/record.pkl --robot shadow --hand right
 ```
@@ -301,7 +318,7 @@ python -c "import hand; print('Gaia HandSDK OK')"
 
 | 选项 | 默认值 | 说明 |
 |------|--------|------|
-| `--input` | `video`（sim）/ `replay`（real） | `avp` / `quest3` / `pico4` / `pico_umetrack` / `pico_fah` / `noitom` / `camera` / `realsense` / `video` / `replay` |
+| `--input` | `video`（sim）/ `replay`（real） | `avp` / `quest3` / `pico4` / `pico_umetrack` / `pico_fah` / `noitom` / `tachin` / `camera` / `realsense` / `video` / `replay` |
 | `--file FILE` | `data/right.mp4`（video）/ `data/avp1.pkl`（replay） | `video` / `replay` 输入的文件 |
 | `--hand` | `right` | 手的方向（`left`/`right`） |
 | `--show-video` | 关闭 | 显示 RGB / 关键点预览（相机类输入；pico_fah 时显示 FAH 预览窗口） |
@@ -331,6 +348,13 @@ python -c "import hand; print('Gaia HandSDK OK')"
 | `--noitom-local-port` | `8000` | Noitom：本机 UDP 端口 |
 | `--noitom-server-ip` | `192.168.5.33` | Noitom：Axis Studio IP（Windows） |
 | `--noitom-server-port` | `9000` | Noitom：Axis Studio 端口 |
+| `--tachin-url` | `http://127.0.0.1:5000` | tachin：Tachin 服务地址 |
+| `--tachin-serial-port` | 无 | tachin：手套数据串口（如 `/dev/ttyACM0`）；配置 Pro-E EMF 并创建会话，退出时释放 |
+| `--tachin-sn` | 空 | tachin：手套固件 SN，串口打开失败时的重试回退 |
+| `--tachin-device-set` | `0` | tachin：订阅已有会话时使用的设备套 ID |
+| `--tachin-sdk-root` | 自动检测 `~/.tachin-q/*/builtin` | tachin：包含 `include/` 与 `lib/` 的 QnBot SDK 根目录 |
+| `--tachin-calibration` | SDK `dynamic_openxr_hand_system.yaml` | tachin：QnBot `hand_system.yaml` |
+| `--tachin-timeout` | `10` | tachin：超过该秒数未收到原始 EMF 帧则报错 |
 
 #### 回放与录制
 

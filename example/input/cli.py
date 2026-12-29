@@ -22,9 +22,11 @@ from .pico4 import (
 )
 from .pico_fah import DEFAULT_DURATION_S as DEFAULT_FAH_DURATION_S, DEFAULT_FAH_PYTHON, DEFAULT_FAH_ROOT
 from .pico_umetrack import DEFAULT_DURATION_S, DEFAULT_HAND_ROOT, DEFAULT_PORT as DEFAULT_UMETRACK_PORT
+from .tachin import DEFAULT_DEVICE_SET as DEFAULT_TACHIN_DEVICE_SET, DEFAULT_TIMEOUT_S as DEFAULT_TACHIN_TIMEOUT_S
+from .tachin import DEFAULT_URL as DEFAULT_TACHIN_URL
 
-INPUT_CHOICES = ("avp", "quest3", "pico4", "pico_umetrack", "pico_fah", "noitom", "camera", "realsense", "video",
-                 "replay")
+INPUT_CHOICES = ("avp", "quest3", "pico4", "pico_umetrack", "pico_fah", "noitom", "tachin", "camera", "realsense",
+                 "video", "replay")
 
 # Inputs that run an external tracker and report its exit through ``_finished``.
 LAUNCHED_INPUTS = ("pico_umetrack", "pico_fah")
@@ -48,7 +50,7 @@ DEFAULT_FILES = {"video": "data/right.mp4", "replay": "data/avp1.pkl"}
 
 # Headset / glove inputs have their own configs; MediaPipe-based inputs share one.
 _CONFIG_DIRS = {"avp": "avp", "quest3": "quest3", "pico4": "pico4", "pico_umetrack": "pico_umetrack",
-                "pico_fah": "pico_fah", "noitom": "noitom"}
+                "pico_fah": "pico_fah", "noitom": "noitom", "tachin": "tachin"}
 
 
 def config_dir_for(input_type: str) -> str:
@@ -139,6 +141,24 @@ def add_input_args(
     noitom.add_argument("--noitom-server-port", type=int, default=9000, metavar="PORT",
                         help="Axis Studio BVH broadcast port (default: %(default)s)")
 
+    tachin = parser.add_argument_group("tachin (途见科技 Pro-E EMF glove via Tachin service + QnBot SDK)")
+    tachin.add_argument("--tachin-url", default=DEFAULT_TACHIN_URL, metavar="URL",
+                        help="Tachin service base URL (default: %(default)s)")
+    tachin.add_argument("--tachin-device-set", default=DEFAULT_TACHIN_DEVICE_SET, metavar="ID",
+                        help="Device pack id when subscribing to an existing session (default: %(default)s)")
+    tachin.add_argument("--tachin-serial-port", default=None, metavar="PORT",
+                        help="Glove data serial port, e.g. /dev/ttyACM0; configures Pro-E EMF and opens "
+                             "a session released on exit (default: subscribe to an existing session)")
+    tachin.add_argument("--tachin-sn", default="", metavar="SN",
+                        help="Glove firmware serial number, retry fallback for --tachin-serial-port")
+    tachin.add_argument("--tachin-sdk-root", default=None, metavar="DIR",
+                        help="QnBot SDK builtin directory with include/ and lib/ "
+                             "(default: auto-detect ~/.tachin-q/*/builtin)")
+    tachin.add_argument("--tachin-calibration", default=None, metavar="FILE",
+                        help="QnBot hand_system.yaml (default: SDK dynamic_openxr_hand_system.yaml)")
+    tachin.add_argument("--tachin-timeout", type=float, default=DEFAULT_TACHIN_TIMEOUT_S, metavar="SEC",
+                        help="Seconds without a raw EMF frame before failing (default: %(default)s)")
+
     playback = parser.add_argument_group("playback (video / replay)")
     playback.add_argument("--speed", type=float, default=1.0, metavar="X",
                           help="Playback speed (default: %(default)s)")
@@ -206,6 +226,18 @@ def open_input(args: argparse.Namespace, hand_side: str):
             local_port=args.noitom_local_port,
             server_ip=args.noitom_server_ip,
             server_port=args.noitom_server_port,
+        )
+    if args.input == "tachin":
+        from .tachin import TachinInput
+        return TachinInput(
+            hand_side=hand_side,
+            base_url=args.tachin_url,
+            device_set=args.tachin_device_set,
+            serial_port=args.tachin_serial_port,
+            sn=args.tachin_sn,
+            sdk_root=args.tachin_sdk_root,
+            calibration=args.tachin_calibration,
+            timeout=args.tachin_timeout,
         )
     if args.input == "camera":
         from .camera import Camera

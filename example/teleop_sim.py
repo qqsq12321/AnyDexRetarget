@@ -233,7 +233,12 @@ def run_teleop(
 
     def input_thread_fn():
         nonlocal ctrl_ready, input_frame_count
+        # The viewer only consumes ~47 Hz; retargeting in a tight loop burns a
+        # full core and starves the input reader thread (GIL), which freezes /
+        # lags live streams such as Tachin after the first frames.
+        input_period = 1.0 / 60.0
         while not stop_event.is_set():
+            loop_start = time.monotonic()
             try:
                 fingers_data = input_device.get_fingers_data()
             except Exception:
@@ -245,14 +250,15 @@ def run_teleop(
                 hand_cfg=hand_cfg,
                 target_len=target_len,
             )
-            if target is None:
-                time.sleep(0.005)
-                continue
-            maybe_log_input(fingers_data)
-            with ctrl_lock:
-                latest_target[:] = target
-                ctrl_ready = True
-            input_frame_count += 1
+            if target is not None:
+                maybe_log_input(fingers_data)
+                with ctrl_lock:
+                    latest_target[:] = target
+                    ctrl_ready = True
+                input_frame_count += 1
+            remaining = input_period - (time.monotonic() - loop_start)
+            if remaining > 0:
+                time.sleep(remaining)
 
     input_thread = None if synchronous_input else threading.Thread(target=input_thread_fn, daemon=True)
 

@@ -95,6 +95,50 @@ class Retargeter:
             retarget_config.get('mediapipe_rotation', {}), self.hand_side
         )
 
+        # Optional output-side finger flexion gain: multiply MCP/PIP/DIP angles
+        # of each chain by a factor that ramps from 1 (open) to ``gain`` as the
+        # finger's total flexion reaches ``ref_deg``.
+        self._flexion_gain = None
+        gain_cfg = retarget_config.get('flexion_gain')
+        if gain_cfg and gain_cfg.get('enabled', True):
+            gain = float(gain_cfg.get('gain', 1.0))
+            ref = float(gain_cfg.get('ref_deg', 0.0))
+            if not np.isfinite([gain, ref]).all() or gain < 1.0 or ref < 0.0:
+                raise ValueError('flexion_gain requires gain >= 1 and ref_deg >= 0')
+            joint_index = {name: i for i, name in enumerate(self.optimizer.robot.dof_joint_names)}
+            try:
+                chains = [
+                    [joint_index[str(name).format(side=self.hand_side)] for name in chain]
+                    for chain in gain_cfg.get('chains', [])
+                ]
+            except KeyError as exc:
+                raise ValueError(f'unknown flexion_gain joint: {exc}') from exc
+            if not chains or any(len(chain) != 3 for chain in chains):
+                raise ValueError('flexion_gain.chains must list [MCP, PIP, DIP] per finger')
+            self._flexion_gain = {
+                'gain': gain,
+                'ref_rad': float(np.deg2rad(ref)),
+                'chains': np.asarray(chains, dtype=int),
+            }
+
+    def _apply_flexion_gain(self, qpos: np.ndarray) -> np.ndarray:
+        """Multiply finger flexion angles by a curl-dependent factor (output only)."""
+        if self._flexion_gain is None:
+            return qpos
+        qpos = np.array(qpos, dtype=np.float64, copy=True)
+        gain = self._flexion_gain['gain']
+        ref = self._flexion_gain['ref_rad']
+        for chain in self._flexion_gain['chains']:
+            total = float(np.sum(qpos[chain]))
+            s = 1.0 if ref <= 0.0 else float(np.clip(total / ref, 0.0, 1.0))
+            factor = 1.0 + (gain - 1.0) * s
+            qpos[chain] = np.clip(
+                qpos[chain] * factor,
+                self.optimizer.opt_lower_bounds[chain],
+                self.optimizer.opt_upper_bounds[chain],
+            )
+        return qpos
+
     @classmethod
     def from_yaml(cls, yaml_path: str, hand_side: str = "right") -> "Retargeter":
         """Create retargeter from YAML configuration file.
@@ -151,7 +195,7 @@ class Retargeter:
         if apply_filter:
             qpos = self.lp_filter.next(qpos)
 
-        return qpos
+        return self._apply_flexion_gain(qpos)
 
     def retarget_verbose(
         self,
@@ -187,6 +231,7 @@ class Retargeter:
             filtered_qpos = self.lp_filter.next(qpos)
         else:
             filtered_qpos = qpos
+        filtered_qpos = self._apply_flexion_gain(filtered_qpos)
 
         # Build verbose dict
         verbose_dict = {

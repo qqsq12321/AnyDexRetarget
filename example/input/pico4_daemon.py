@@ -29,7 +29,7 @@ from pico4 import (
     _CMD_SENSOR,
     _DirectFrameParser,
     _build_broadcast_packet,
-    _get_local_ips,
+    _get_local_broadcasts,
 )
 
 logger = logging.getLogger("pico4_daemon")
@@ -262,13 +262,17 @@ class Pico4Daemon:
     def _broadcast_loop(self) -> None:
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        logged = False
         try:
             while not self._stop.is_set():
-                for ip in _get_local_ips():
-                    parts = ip.split(".")
-                    if len(parts) != 4:
-                        continue
-                    broadcast_ip = ".".join(parts[:3]) + ".255"
+                targets = _get_local_broadcasts()
+                if not logged and targets:
+                    logger.info(
+                        "Broadcasting discovery for %s",
+                        ", ".join(f"{ip} -> {bcast}:{self._broadcast_port}" for ip, bcast in targets),
+                    )
+                    logged = True
+                for ip, broadcast_ip in targets:
                     packet = _build_broadcast_packet(ip)
                     try:
                         sock.sendto(packet, (broadcast_ip, self._broadcast_port))

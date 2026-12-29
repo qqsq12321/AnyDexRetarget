@@ -38,7 +38,7 @@ https://github.com/user-attachments/assets/e3a2432a-129f-4b76-98c7-a4834b7240ba
 - **Three Optimizers**: `adaptive` (pinch-aware, default), `vector` (key-vector matching), and `dexpilot` (adaptive distance projection for grasping)
 - **High-Precision Pinch**: Adaptive optimization for accurate finger-to-thumb contact
 - **Real-time Performance**: Analytical gradients + NLopt SLSQP (~2ms per frame)
-- **Multiple Input Sources**: Apple Vision Pro, Meta Quest 3, Noitom PNS-G gloves, laptop camera (MediaPipe), recorded data replay
+- **Multiple Input Sources**: Apple Vision Pro, Meta Quest 3, PICO cameras (UmeTrack / FAH), Noitom PNS-G gloves, Tachin (途见科技) EMF gloves, laptop camera (MediaPipe), recorded data replay
 
 ## Table of Contents
 
@@ -64,14 +64,18 @@ example/config/
 │   ├── quest3/        # Meta Quest 3 input
 │   ├── pico4/         # Pico 4 input
 │   ├── pico_umetrack/ # PICO stereo cameras + UmeTrack (Hand repo)
-│   └── noitom/        # Noitom PNS-G gloves
+│   ├── pico_fah/      # PICO left camera + FAH-S
+│   ├── noitom/        # Noitom PNS-G gloves
+│   └── tachin/        # Tachin (途见科技) Pro-E EMF gloves
 └── vector/            # KeyVectorOptimizer
     ├── mediapipe/
     ├── avp/
     ├── quest3/
     ├── pico4/
     ├── pico_umetrack/
-    └── noitom/
+    ├── pico_fah/
+    ├── noitom/
+    └── tachin/
 ```
 
 | Robot | `--robot` value | Config suffix | Description |
@@ -98,6 +102,8 @@ example/config/
 > cd example
 > python test/debug_skeleton.py --robot inspire --input noitom --noitom-local-ip 192.168.5.25
 > ```
+>
+> **Note on Tachin configs:** The `tachin/` configs are initial copies of the Noitom calibrations with `mediapipe_rotation` reset to zero. Run `calibrate_rotation.py` and `debug_skeleton.py` with `--input tachin` to tune them for your glove and robot hand.
 
 ### Linker L6 Simulation
 
@@ -142,7 +148,9 @@ instructions are in `assets/linker_l6/README.md`.
 │   │   ├── cli.py                         # Shared --input / per-device options
 │   │   ├── landmark_utils.py              # Shared MediaPipe landmark processing
 │   │   ├── camera.py / video.py / ...     # Input devices
-│   │   └── noitom.py                      # Noitom PNS-G glove input
+│   │   ├── noitom.py                      # Noitom PNS-G glove input
+│   │   ├── tachin.py                      # Tachin (途见科技) EMF glove input
+│   │   └── third_party/tachin/            # Tachin EMF SSE reader + QnBot SDK bridge
 │   ├── output/                            # Retarget-output post-processing, one script per hand type
 │   │   ├── real/                          # Real hardware drivers (drivers_wuji.py, drivers_shadow.py, ...)
 │   │   └── sim/                           # MuJoCo simulation qpos mapping (mujoco_output.py)
@@ -159,7 +167,9 @@ instructions are in `assets/linker_l6/README.md`.
 │   │   │   ├── mediapipe/                 # Camera / video / replay
 │   │   │   ├── pico4/                     # Pico 4
 │   │   │   ├── pico_umetrack/             # PICO stereo cameras + UmeTrack
-│   │   │   └── noitom/                    # Noitom PNS-G gloves
+│   │   │   ├── pico_fah/                  # PICO left camera + FAH-S
+│   │   │   ├── noitom/                    # Noitom PNS-G gloves
+│   │   │   └── tachin/                    # Tachin (途见科技) EMF gloves
 │   │   ├── vector/                        # KeyVectorOptimizer configs (same layout)
 │   │   └── dexpilot/                      # DexPilotOptimizer configs (same layout)
 │   └── data/                              # Sample recordings
@@ -175,6 +185,7 @@ instructions are in `assets/linker_l6/README.md`.
 - (Optional) Apple Vision Pro with [Tracking Streamer](https://apps.apple.com/us/app/tracking-streamer/id6478969032) app
 - (Optional) Meta Quest 3 with [Hand Tracking Streamer](https://github.com/wengmister/hand-tracking-streamer) app
 - (Optional) Noitom PNS-G gloves with [Axis Studio](https://www.noitom.com.cn/axis-studio) (Windows)
+- (Optional) Tachin (途见科技) Pro-E EMF glove with the Tachin acquisition service, QnBot SDK under `~/.tachin-q/*/builtin`, and `g++`
 
 ### Install
 
@@ -266,6 +277,12 @@ python teleop_sim.py --input realsense --show-video --robot shadow --hand right
 # Noitom PNS-G gloves
 python teleop_sim.py --input noitom --noitom-local-ip 192.168.5.25 --robot inspire --hand right
 
+# Tachin (途见科技) EMF glove: configure the glove data port and open a session
+python teleop_sim.py --input tachin --tachin-serial-port /dev/ttyACM0 --robot sharpa --hand right
+
+# Tachin EMF glove: subscribe to a session already opened in the Tachin app
+python teleop_sim.py --input tachin --robot sharpa --hand right
+
 # Replay your own recording (.pkl)
 python teleop_sim.py --input replay --file path/to/record.pkl --robot shadow --hand right
 ```
@@ -320,7 +337,7 @@ The input options below are shared by `teleop_sim.py`, `teleop_real.py`, `debug_
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `--input` | `video` (sim) / `replay` (real) | `avp` / `quest3` / `pico4` / `pico_umetrack` / `pico_fah` / `noitom` / `camera` / `realsense` / `video` / `replay` |
+| `--input` | `video` (sim) / `replay` (real) | `avp` / `quest3` / `pico4` / `pico_umetrack` / `pico_fah` / `noitom` / `tachin` / `camera` / `realsense` / `video` / `replay` |
 | `--file FILE` | `data/right.mp4` (video) / `data/avp1.pkl` (replay) | File for `video` / `replay` input |
 | `--hand` | `right` | Hand side (`left`/`right`) |
 | `--show-video` | off | Show RGB / landmark preview for camera-based inputs (and the FAH preview window for `pico_fah`) |
@@ -350,6 +367,13 @@ Only the options of the selected `--input` device are used.
 | `--noitom-local-port` | `8000` | Noitom: local UDP port |
 | `--noitom-server-ip` | `192.168.5.33` | Noitom: Axis Studio IP (Windows) |
 | `--noitom-server-port` | `9000` | Noitom: Axis Studio port |
+| `--tachin-url` | `http://127.0.0.1:5000` | tachin: Tachin service base URL |
+| `--tachin-serial-port` | none | tachin: glove data serial port (e.g. `/dev/ttyACM0`); configures Pro-E EMF and opens a session released on exit |
+| `--tachin-sn` | empty | tachin: glove firmware serial number, retry fallback for `--tachin-serial-port` |
+| `--tachin-device-set` | `0` | tachin: device pack id when subscribing to an existing session |
+| `--tachin-sdk-root` | auto-detect `~/.tachin-q/*/builtin` | tachin: QnBot SDK root with `include/` and `lib/` |
+| `--tachin-calibration` | SDK `dynamic_openxr_hand_system.yaml` | tachin: QnBot `hand_system.yaml` |
+| `--tachin-timeout` | `10` | tachin: seconds without a raw EMF frame before failing |
 
 #### Playback & Recording
 
